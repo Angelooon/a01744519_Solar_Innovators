@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de celdas solares · Solar Innovators</title>
+<meta name="description" content="Simulador interactivo que explica cómo una celda solar convierte la luz en electricidad: fotones, unión PN, ángulo de incidencia y curva I-V.">
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#184469; --navy-deep:#0f3050; --panel:#073f70;
+  --sun:#fcc02a; --amber:#f5a11a; --amber-ink:#b86e00; --sky:#8fd0f0; --mist:#f3f7f8; --ink:#1f2f3d; --gray:#424443; --line:#dbe5ea;
+  --head:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --body:'Barlow','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font-family:var(--body);color:var(--ink);background:var(--mist);line-height:1.6;font-size:18px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.05;color:var(--navy);letter-spacing:.01em}
+h2{font-size:clamp(2rem,4.5vw,3rem);margin-bottom:12px}
+h3{font-size:1.45rem;margin-bottom:6px}
+p.lead{max-width:66ch;color:var(--gray);margin-bottom:36px}
+section{padding:80px 0}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(243,247,248,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+nav .brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:1.35rem;color:var(--navy);text-decoration:none}
+nav .brand img{width:38px;height:38px}
+nav ul{display:flex;gap:24px;list-style:none;font-weight:500;font-size:.95rem;align-items:center}
+nav ul a{text-decoration:none;color:var(--navy)}
+nav ul a:hover{color:var(--amber)}
+nav ul a.back{border:2px solid var(--navy);padding:4px 12px;border-radius:6px}
+nav ul a.back:hover{background:var(--navy);color:#fff}
+@media(max-width:860px){nav ul li:not(:last-child){display:none}}
+
+/* hero */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding:64px 0 0}
+.hero::before{content:"";position:absolute;width:700px;height:700px;border-radius:50%;right:-200px;bottom:-440px;background:var(--sun)}
+.hero::after{content:"";position:absolute;width:920px;height:920px;border-radius:50%;right:-310px;bottom:-550px;border:3px solid var(--amber);opacity:.6}
+.hero .wrap{position:relative;z-index:1}
+.tag{display:inline-block;font-family:var(--head);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;color:var(--navy-deep);background:var(--sky);padding:3px 12px;border-radius:4px;margin-bottom:16px}
+.hero h1{color:#fff;font-size:clamp(2.6rem,6.4vw,4.8rem);margin-bottom:18px;max-width:16ch}
+.hero p{max-width:56ch;color:#d6e6f2;font-size:1.15rem;margin-bottom:30px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:6px;font-weight:600;text-decoration:none;font-size:1rem;border:0;cursor:pointer;font-family:var(--body)}
+.btn.primary{background:var(--sun);color:var(--navy-deep)}
+.btn.primary:hover{background:var(--amber)}
+.btn.ghost{border:2px solid var(--sky);color:#fff;background:transparent}
+.btn.ghost:hover{background:rgba(143,208,240,.15)}
+.chain{position:relative;z-index:1;margin-top:60px;background:var(--navy-deep);border-top:4px solid var(--sky)}
+.chain ol{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);max-width:1180px;margin:0 auto}
+.chain li{padding:20px 24px;border-right:1px solid rgba(143,208,240,.25);font-family:var(--head);font-size:1.4rem;font-weight:600;color:#fff}
+.chain li:last-child{border-right:0}
+.chain li small{display:block;font-family:var(--body);font-weight:400;font-size:.8rem;color:var(--sky)}
+@media(max-width:860px){.chain ol{grid-template-columns:1fr 1fr}.chain li{border-bottom:1px solid rgba(143,208,240,.25)}}
+
+/* conceptos */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.eq{background:var(--mist);border-left:5px solid var(--sky);padding:12px 16px;font-family:'Cambria Math','STIX Two Math',Cambria,serif;font-size:1.05rem;color:var(--navy-deep);margin:14px 0}
+.eq span{display:block}.eq span+span{margin-top:4px}
+.white{background:#fff}
+.white .eq{background:var(--mist)}
+.spec{position:relative;margin:26px 0 8px}
+.spec .bar{height:38px;border-radius:6px;background:linear-gradient(to right,#3d1766 0%,#6b2fbf 8%,#2b5ce6 15%,#18a0a8 19.5%,#3cb043 23%,#f5d10a 28%,#f58a0a 32%,#c81e1e 40%,#6e1010 48%,#4a3434 62%,#3b3b3b 100%)}
+.spec .gap{position:absolute;top:-8px;bottom:-8px;left:80.7%;width:3px;background:var(--navy-deep)}
+.spec .gap::after{content:"1107 nm · 1.12 eV";position:absolute;top:-24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.8rem;font-weight:600;color:var(--navy-deep)}
+.spec .ax{display:flex;justify-content:space-between;font-size:.8rem;color:var(--gray);margin-top:6px}
+.spec .zones{display:grid;grid-template-columns:80.7% 19.3%;font-size:.9rem;margin-top:6px}
+.spec .zones span:first-child{color:var(--navy);font-weight:600}
+.spec .zones span:last-child{color:var(--gray);text-align:right}
+.note{background:var(--mist);border-left:6px solid var(--amber);padding:20px 24px}
+.note h3{font-size:1.4rem}
+.note p{color:var(--gray);font-size:1rem}
+.note p+p{margin-top:8px}
+
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:8px}
+.layer{background:#fff;border:1px solid var(--line);border-top:8px solid var(--sky);padding:18px 20px;border-radius:0 0 8px 8px}
+.layer.j{border-top-color:var(--sun)}
+.layer.p{border-top-color:var(--navy)}
+.layer p{font-size:1rem;color:var(--gray)}
+@media(max-width:860px){.layers{grid-template-columns:1fr}}
+
+/* simulador */
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+@media(max-width:980px){.simgrid{grid-template-columns:1fr}}
+.stage{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#cv{display:block;width:100%;height:auto;background:var(--mist)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;padding:10px 18px;border-top:1px solid var(--line);font-size:.9rem;color:var(--gray)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.caption{padding:16px 18px;border-top:1px solid var(--line);min-height:96px;font-size:1rem}
+.caption b{display:block;font-family:var(--head);color:var(--navy);font-size:1.2rem;font-weight:600}
+.ctrl{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 18px 8px}
+.ctrl h3{font-size:1.25rem;margin-bottom:2px}
+.grp{padding:12px 0;border-bottom:1px solid var(--line)}
+.grp:last-child{border-bottom:0}
+.grp label,.grp .lbl{display:flex;justify-content:space-between;font-size:.92rem;font-weight:600;color:var(--navy);margin-bottom:4px}
+.grp output{font-weight:500;color:var(--gray)}
+input[type=range]{width:100%;accent-color:var(--amber-ink)}
+input[type=range]:disabled{opacity:.4}
+.seg{display:flex;border:2px solid var(--navy);border-radius:6px;overflow:hidden}
+.seg button{flex:1;padding:7px 4px;border:0;background:#fff;color:var(--navy);font-family:var(--body);font-weight:600;font-size:.88rem;cursor:pointer}
+.seg button+button{border-left:2px solid var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{padding:4px 10px;border:1.5px solid var(--sky);background:var(--mist);border-radius:20px;font-family:var(--body);font-size:.82rem;font-weight:600;color:var(--navy);cursor:pointer}
+.chips button:hover{border-color:var(--amber)}
+.play{display:flex;gap:8px;margin-top:4px}
+.play button{flex:1;padding:9px 6px;font-size:.9rem}
+.btn.line{border:2px solid var(--navy);color:var(--navy);background:#fff}
+.btn.line:hover{background:var(--mist)}
+.btn.small{padding:7px 12px;font-size:.85rem;margin-top:8px}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.ro{background:var(--navy);color:#fff;padding:10px 12px;border-radius:6px}
+.ro small{display:block;color:var(--sky);font-size:.78rem;line-height:1.3}
+.ro b{display:block;white-space:nowrap;font-family:var(--head);font-size:1.3rem;color:var(--sun);font-weight:600;line-height:1.2}
+.ro.wide{grid-column:span 3;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy-deep)}
+.ro.wide b{font-size:1.15rem}
+@media(max-width:600px){.readouts{grid-template-columns:repeat(2,1fr)}.ro.wide{grid-column:span 2}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.step{border:2px solid var(--line);border-radius:8px;padding:16px 18px;background:#fff;transition:border-color .2s,background .2s}
+.step small{font-family:var(--head);font-weight:700;color:var(--amber-ink);font-size:1rem}
+.step h3{font-size:1.25rem}
+.step p{font-size:.95rem;color:var(--gray)}
+.step.on{border-color:var(--amber);background:#fff8e6}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* ángulo */
+.dark{background:var(--navy);color:#fff}
+.dark h2,.dark h3{color:#fff}
+.dark p.lead{color:#cfe2ef}
+.dark .eq{background:var(--navy-deep);color:#e8f2f9;border-left-color:var(--sun)}
+.dark p{color:#d6e6f2}
+.dark .exp{border-top:1px solid rgba(143,208,240,.3);padding-top:16px;margin-top:20px}
+.dark .exp b{font-family:var(--head);font-size:1.3rem;color:var(--sun);display:block;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.98rem}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid rgba(143,208,240,.3)}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--head);font-weight:600;font-size:1.05rem;color:var(--sky)}
+td b{color:var(--sun);font-weight:600}
+.tnote{font-size:.85rem;color:#b9d3e6;margin-top:10px}
+
+/* curvas */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:860px){.charts{grid-template-columns:1fr}}
+.chart{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 16px 10px;position:relative}
+.chart h3{font-size:1.3rem}
+.chart .sub{font-size:.88rem;color:var(--gray);margin-bottom:6px}
+.chart canvas{display:block;width:100%;height:260px;touch-action:none}
+.keys{display:flex;flex-wrap:wrap;gap:16px;font-size:.85rem;color:var(--gray);margin-top:6px}
+.keys i{display:inline-block;width:22px;height:0;border-top:2.5px solid;vertical-align:4px;margin-right:6px}
+.keys i.ref{border-top:2px dashed #8a99a6}
+.keys i.dot{width:11px;height:11px;border:2px solid var(--navy-deep);border-radius:50%;background:var(--sun);vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--navy-deep);color:#fff;font-size:.82rem;padding:6px 10px;border-radius:6px;white-space:nowrap;display:none;z-index:2;line-height:1.4}
+.tip b{color:var(--sun);font-weight:600}
+.cfg{display:grid;grid-template-columns:1fr 1fr auto;gap:24px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:24px}
+.cfg .grp{border:0;padding:0}
+@media(max-width:760px){.cfg{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:24px}
+.kpis div{background:var(--mist);border-top:4px solid var(--sky);padding:10px 12px}
+.kpis small{display:block;font-size:.8rem;color:var(--gray)}
+.kpis b{font-family:var(--head);font-size:1.45rem;color:var(--navy);font-weight:600}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(3,1fr)}}
+
+footer{background:var(--navy-deep);color:#b9d3e6;padding:36px 0;font-size:.9rem}
+footer .wrap{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+footer img{width:48px;height:48px;vertical-align:middle;margin-right:12px}
+footer p{max-width:60ch}
+footer a{color:var(--sun)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Transición suave entre la página y el simulador (Chrome, Edge, Safari) */
+@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="logo.webp" width="420" height="420" alt="">Solar Innovators</a>
+    <ul>
+      <li><a href="#luz">La luz</a></li>
+      <li><a href="#union">Unión PN</a></li>
+      <li><a href="#sim">Simulador</a></li>
+      <li><a href="#angulo">Ángulo</a></li>
+      <li><a href="#curva">Curva I-V</a></li>
+      <li><a href="ahorro.html">Ahorro</a></li>
+      <li><a class="back" href="index.html">← Inicio</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="inicio">
+  <div class="wrap">
+    <span class="tag">Versión 2.0 · Simulador</span>
+    <h1>Cómo una celda solar convierte la luz en electricidad</h1>
+    <p>Lanza fotones contra una celda de silicio, cambia el color de la luz y el ángulo del panel, y mira cómo se separan los electrones y los huecos hasta que circula corriente.</p>
+    <div class="btns">
+      <a class="btn primary" href="#sim">Abrir el simulador</a>
+      <a class="btn ghost" href="index.html">Volver a la página principal</a>
+    </div>
+  </div>
+  <div class="chain">
+    <ol>
+      <li>Fotón<small>E = h·c / λ</small></li>
+      <li>Absorción<small>E ≥ 1.12 eV</small></li>
+      <li>Separación<small>campo de la unión PN</small></li>
+      <li>Corriente<small>circuito cerrado</small></li>
+      <li>Potencia<small>P = V · I</small></li>
+    </ol>
+  </div>
+</header>
+
+<section id="luz">
+  <div class="wrap">
+    <h2>La luz llega en paquetes de energía</h2>
+    <p class="lead">En 1905 Einstein explicó el efecto fotoeléctrico: la luz está hecha de fotones, y cada uno lleva una energía que depende solo de su color (su longitud de onda). Una luz más intensa trae más fotones, pero no fotones más energéticos.</p>
+    <div class="two">
+      <div>
+        <div class="eq"><span>E<sub>fotón</sub> = h · f = h · c / λ</span><span>E [eV] ≈ 1240 / λ [nm]</span></div>
+        <p>En el efecto fotoeléctrico clásico el fotón arranca un electrón de la superficie de un metal. En una celda solar pasa algo parecido, pero <b>dentro</b> del material: el electrón no sale del silicio, solo salta de la banda de valencia a la banda de conducción, donde ya puede moverse. A esto se le llama <b>efecto fotovoltaico</b>.</p>
+        <p style="margin-top:12px">Para dar ese salto el fotón necesita al menos la energía de la brecha prohibida del silicio, E<sub>g</sub> ≈ 1.12 eV. Si trae menos, atraviesa la celda sin hacer nada. Si trae más, el excedente se pierde como calor.</p>
+      </div>
+      <div>
+        <h3>¿Qué luz aprovecha el silicio?</h3>
+        <div class="spec" role="img" aria-label="Espectro de 300 a 1300 nanómetros. Los fotones con longitud de onda menor a 1107 nm se absorben; los de mayor longitud de onda pasan de largo.">
+          <div class="bar"></div><div class="gap"></div>
+          <div class="ax"><span>300 nm</span><span>500</span><span>700</span><span>900</span><span>1100</span><span>1300 nm</span></div>
+          <div class="zones"><span>Se absorbe: E ≥ 1.12 eV (UV, visible e infrarrojo cercano)</span><span>Pasa de largo</span></div>
+        </div>
+        <div class="note" style="margin-top:22px">
+          <h3>Dato útil</h3>
+          <p>Un fotón azul (450 nm) trae 2.76 eV y uno rojo (700 nm) 1.77 eV. Los dos liberan solo un electrón, así que con el azul se desperdicia más energía. Por eso ninguna celda de silicio convierte toda la luz que recibe.</p>
+        </div>
+        <div class="note" style="margin-top:16px">
+          <h3>CFE también cobra en paquetes</h3>
+          <p>La electricidad de tu casa se cobra por bloques de kWh, y cada bloque cuesta más que el anterior. <a href="ahorro.html#bloques" style="color:var(--amber-ink);font-weight:600">Mira cómo funciona en Culiacán y cuánto te ahorrarías con paneles</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="union" class="white">
+  <div class="wrap">
+    <h2>Absorber no basta: hay que separar las cargas</h2>
+    <p class="lead">Si el electrón liberado se queda junto a su hueco, se vuelven a unir (recombinación) y la energía se pierde. La celda evita esto con una unión PN: dos capas de silicio dopado que crean un campo eléctrico permanente en la frontera entre ellas.</p>
+    <div class="layers">
+      <div class="layer"><h3>Capa tipo n</h3><p>Silicio con fósforo, que le sobra un electrón. Es delgada y está del lado del sol. Aquí se juntan los electrones y salen por los dedos metálicos del frente.</p></div>
+      <div class="layer j"><h3>Zona de la unión</h3><p>Una franja sin portadores libres, con iones fijos: positivos del lado n y negativos del lado p. Su campo eléctrico empuja los electrones hacia n y los huecos hacia p.</p></div>
+      <div class="layer p"><h3>Capa tipo p</h3><p>Silicio con boro, al que le falta un electrón (tiene huecos). Es la más gruesa y es donde se absorbe la mayoría de los fotones. Los huecos salen por el contacto trasero.</p></div>
+    </div>
+    <div class="eq" style="max-width:640px;margin-top:26px"><span>Celda iluminada = fuente de corriente (I<sub>L</sub>) en paralelo con un diodo</span><span>I = I<sub>L</sub> − I<sub>0</sub> · [ exp( V / (n · V<sub>T</sub>) ) − 1 ]</span></div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="wrap">
+    <h2>Simulador de la celda</h2>
+    <p class="lead">Aquí la celda queda fija y lo que se mueve es el sol: girar el panel es lo mismo que cambiar el ángulo con el que le llega la luz. En el recuadro de arriba a la derecha se ve la orientación real del panel. Prueba <b>Un fotón</b> para seguir el proceso paso a paso.</p>
+    <div class="simgrid">
+      <div>
+        <div class="stage">
+          <canvas id="cv" aria-label="Animación de la sección transversal de una celda solar: fotones que llegan, pares electrón-hueco y corriente por el circuito"></canvas>
+          <div class="legend">
+            <span><i style="background:#f5d10a;border:1.5px solid #0f3050"></i>Fotón (color = longitud de onda)</span>
+            <span><i style="background:#0f3050;border:1.5px solid #8fd0f0"></i>Electrón (−)</span>
+            <span><i style="background:#fff;border:2px solid #f5a11a"></i>Hueco (+)</span>
+          </div>
+          <div class="caption" id="caption" aria-live="polite"></div>
+        </div>
+        <div class="steps">
+          <div class="step" id="st1"><small>Paso 1</small><h3>Llega un fotón</h3><p>Trae una energía E = h·c/λ, que depende de su color.</p></div>
+          <div class="step" id="st2"><small>Paso 2</small><h3>Se crea un par</h3><p>Si E ≥ 1.12 eV, un electrón salta a la banda de conducción y deja un hueco.</p></div>
+          <div class="step" id="st3"><small>Paso 3</small><h3>La unión los separa</h3><p>El campo de la unión PN manda el electrón a la capa n y el hueco a la capa p.</p></div>
+          <div class="step" id="st4"><small>Paso 4</small><h3>Circula corriente</h3><p>Con el circuito cerrado, el electrón pasa por la carga y regresa por el contacto trasero.</p></div>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <h3>Controles</h3>
+        <div class="grp">
+          <span class="lbl">Fuente de luz</span>
+          <div class="seg" id="srcSeg">
+            <button type="button" data-v="sun" aria-pressed="true">Sol</button>
+            <button type="button" data-v="mono" aria-pressed="false">Un solo color</button>
+          </div>
+        </div>
+        <div class="grp">
+          <label for="lam">Longitud de onda <output id="lamOut"></output></label>
+          <input type="range" id="lam" min="300" max="1300" step="10" value="550" disabled>
+        </div>
+        <div class="grp">
+          <label for="G">Irradiancia <output id="GOut"></output></label>
+          <input type="range" id="G" min="0" max="1200" step="10" value="1000">
+        </div>
+        <div class="grp">
+          <label for="th">Ángulo entre la luz y la celda <output id="thOut"></output></label>
+          <input type="range" id="th" min="0" max="180" step="1" value="0">
+          <div class="chips">
+            <button type="button" data-th="0">Perpendicular al sol</button>
+            <button type="button" data-th="35">Boca arriba</button>
+            <button type="button" data-th="180">Boca abajo</button>
+          </div>
+        </div>
+        <div class="grp">
+          <span class="lbl">Circuito</span>
+          <div class="seg" id="modeSeg">
+            <button type="button" data-v="open" aria-pressed="false">Abierto</button>
+            <button type="button" data-v="load" aria-pressed="true">Con carga</button>
+            <button type="button" data-v="short" aria-pressed="false">Corto</button>
+          </div>
+          <div id="rBox" style="margin-top:10px">
+            <label for="R">Resistencia de carga <output id="ROut"></output></label>
+            <input type="range" id="R" min="0" max="1000" step="1" value="500">
+            <button type="button" class="btn line small" id="toMpp">Ajustar al punto de máxima potencia</button>
+          </div>
+        </div>
+        <div class="grp">
+          <label for="T">Temperatura de la celda <output id="TOut"></output></label>
+          <input type="range" id="T" min="0" max="75" step="1" value="25">
+        </div>
+        <div class="grp">
+          <div class="play">
+            <button type="button" class="btn primary" id="one">Un fotón</button>
+            <button type="button" class="btn line" id="cont">Luz continua</button>
+            <button type="button" class="btn line" id="pause">Pausa</button>
+          </div>
+        </div>
+        <div class="readouts">
+          <div class="ro wide"><small>Energía por fotón<br>vs. brecha E<sub>g</sub> = 1.12 eV</small><b id="roE"></b></div>
+          <div class="ro"><small>Irradiancia efectiva</small><b id="roG"></b></div>
+          <div class="ro"><small>Voltaje</small><b id="roV"></b></div>
+          <div class="ro"><small>Corriente</small><b id="roI"></b></div>
+          <div class="ro"><small>Potencia</small><b id="roP"></b></div>
+          <div class="ro"><small>V<sub>oc</sub></small><b id="roVoc"></b></div>
+          <div class="ro"><small>I<sub>sc</sub></small><b id="roIsc"></b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="angulo" class="dark">
+  <div class="wrap">
+    <h2>Por qué importa el ángulo</h2>
+    <p class="lead">Un panel inclinado atrapa menos fotones por segundo porque la misma luz se reparte sobre un área aparente más pequeña. La corriente sigue casi en proporción a la luz que entra, pero el voltaje cambia muy poco.</p>
+    <div class="two">
+      <div>
+        <div class="eq"><span>G<sub>efectiva</sub> = G · cos θ + G<sub>difusa</sub></span><span>I<sub>sc</sub> ∝ G<sub>efectiva</sub></span><span>V<sub>oc</sub> = N<sub>s</sub> · n · V<sub>T</sub> · ln( I<sub>L</sub> / I<sub>0</sub> + 1 )</span></div>
+        <p>Como el voltaje depende del <b>logaritmo</b> de la luz, reducir la luz a una décima parte solo le quita unos cuantos voltios al panel, mientras que la corriente cae a una décima parte. Boca abajo la cara activa solo recibe luz reflejada del suelo y del cielo, así que hay voltaje pero casi nada de corriente.</p>
+        <div class="exp">
+          <b>Lo que vimos en el experimento</b>
+          <p>Medimos un panel con el multímetro en tres posiciones: boca abajo, boca arriba y perpendicular al sol. Boca abajo el panel todavía marcaba voltaje, pero la corriente fue prácticamente cero. Boca arriba y perpendicular el voltaje salió muy parecido. Es justo el comportamiento logarítmico que predice el modelo. Las mediciones tuvieron bastante margen de error, así que las tomamos como evidencia cualitativa.</p>
+        </div>
+      </div>
+      <div>
+        <h3>Las tres posiciones en el modelo</h3>
+        <table aria-describedby="tnote">
+          <thead><tr><th>Posición</th><th>θ</th><th>G efectiva</th><th>I<sub>sc</sub></th><th>V<sub>oc</sub></th></tr></thead>
+          <tbody id="angTable"></tbody>
+        </table>
+        <p class="tnote" id="tnote">Calculado con la irradiancia, la temperatura y la configuración del panel que tengas en el simulador, con luz solar. Para "boca arriba" se supone el sol a 35° del cénit. Son valores del modelo, no de la medición.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="curva" class="white">
+  <div class="wrap">
+    <h2>De la celda al panel: curvas I-V y P-V</h2>
+    <p class="lead">Una celda de silicio da unos 0.6 V. Para llegar a voltajes útiles se conectan celdas en serie (suman voltaje) y cadenas en paralelo (suman corriente), igual que en el dimensionamiento del arreglo. Las curvas se actualizan con las condiciones del simulador.</p>
+    <div class="cfg">
+      <div class="grp"><label for="Ns"><span>Celdas en serie N<sub>s</sub></span> <output id="NsOut"></output></label><input type="range" id="Ns" min="1" max="72" step="1" value="36"></div>
+      <div class="grp"><label for="Np"><span>Cadenas en paralelo N<sub>p</sub></span> <output id="NpOut"></output></label><input type="range" id="Np" min="1" max="4" step="1" value="1"></div>
+      <a class="btn line" href="#sim" style="padding:9px 16px;font-size:.9rem">↑ Cambiar luz y ángulo</a>
+    </div>
+    <div class="charts">
+      <div class="chart" id="wrapIV">
+        <h3>Corriente contra voltaje</h3>
+        <p class="sub">Pasa el cursor para leer cualquier punto de la curva.</p>
+        <canvas id="cIV" aria-label="Curva corriente-voltaje del panel"></canvas>
+        <div class="keys"><span><i style="border-color:#184469"></i>Condición actual</span><span><i class="ref"></i>Referencia: 1000 W/m², 25 °C</span><span><i class="dot"></i>Punto de operación</span></div>
+        <div class="tip" id="tipIV"></div>
+      </div>
+      <div class="chart" id="wrapPV">
+        <h3>Potencia contra voltaje</h3>
+        <p class="sub">El pico es el punto de máxima potencia (MPP).</p>
+        <canvas id="cPV" aria-label="Curva potencia-voltaje del panel"></canvas>
+        <div class="keys"><span><i style="border-color:#b86e00"></i>Condición actual</span><span><i class="ref"></i>Referencia: 1000 W/m², 25 °C</span><span><i class="dot"></i>Punto de operación</span></div>
+        <div class="tip" id="tipPV"></div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div><small>V<sub>oc</sub></small><b id="kVoc"></b></div>
+      <div><small>I<sub>sc</sub></small><b id="kIsc"></b></div>
+      <div><small>P<sub>máx</sub></small><b id="kPm"></b></div>
+      <div><small>V<sub>mp</sub></small><b id="kVmp"></b></div>
+      <div><small>I<sub>mp</sub></small><b id="kImp"></b></div>
+      <div><small>Factor de forma</small><b id="kFF"></b></div>
+    </div>
+    <div class="note" style="margin-top:32px">
+      <h3>Supuestos del modelo</h3>
+      <p>Modelo de un diodo sin resistencias parásitas, con celdas de silicio de I<sub>sc</sub> = 1.2 A y V<sub>oc</sub> = 0.60 V en condiciones estándar (1000 W/m², 25 °C) y factor de idealidad n = 1.3. La luz difusa con sol se toma como 10 % de G hacia el cielo y 3 % reflejada del suelo. La eficiencia cuántica y la profundidad de absorción por color son aproximadas, y la animación es ilustrativa: no está a escala. Sirve para entender tendencias, no para dimensionar un sistema real.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><img src="logo.webp" width="420" height="420" loading="lazy" alt=""><strong>Solar Innovators</strong> · v2.0</div>
+    <p>Proyecto académico de TE1020 Análisis de Circuitos Eléctricos. Simulador educativo con un modelo simplificado. <a href="index.html">Volver a la página principal</a>.</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+
+/* ---------- Modelo físico ---------- */
+const Q=1.602176634e-19,KB=1.380649e-23,EG=1.12,NID=1.3;
+const ISC_CELL=1.2,VOC_CELL=0.60,A_CELL=ISC_CELL/290; // m², respuesta solar efectiva 0.29 A/W
+const vt=T=>KB*(T+273.15)/Q;
+const I0REF=ISC_CELL/(Math.exp(VOC_CELL/(NID*vt(25)))-1);
+function i0(T){const Tk=T+273.15,Tr=298.15;return I0REF*Math.pow(Tk/Tr,3)*Math.exp(EG/(NID*KB/Q)*(1/Tr-1/Tk));}
+function qe(l){if(l>=1107)return 0;if(l>1000)return .9*(1107-l)/107;if(l>=450)return .9;if(l>=300)return .5+.4*(l-300)/150;return .3;}
+const eph=l=>1239.84/l;
+function geff(s){const c=Math.cos(s.th*Math.PI/180);const dir=s.G*Math.max(c,0);const dif=s.src==='sun'&&!s.stc?s.G*(.10*(1+c)/2+.03*(1-c)/2):0;return{dir,dif,tot:dir+dif,c};}
+function photoCell(s,g){return s.src==='sun'?ISC_CELL*g/1000:qe(s.lam)*s.lam/1239.84*g*A_CELL;}
+function model(s){
+  const g=geff(s),IL=photoCell(s,g.tot)*s.Np,I0=i0(s.T)*s.Np,a=s.Ns*NID*vt(s.T);
+  const I=V=>IL-I0*(Math.exp(V/a)-1);
+  const Voc=IL>0?a*Math.log(IL/I0+1):0;
+  let mpp={V:0,I:0,P:0};
+  for(let k=0;k<=500;k++){const V=Voc*k/500,i=I(V),p=V*i;if(p>mpp.P)mpp={V,I:i,P:p};}
+  return{g,IL,I0,a,I,Voc,Isc:IL,mpp};
+}
+function opPoint(m,s){
+  if(m.Voc<=0)return{V:0,I:0};
+  if(s.mode==='open')return{V:m.Voc,I:0};
+  if(s.mode==='short')return{V:0,I:m.Isc};
+  let lo=0,hi=m.Voc;
+  for(let k=0;k<60;k++){const mid=(lo+hi)/2;if(m.I(mid)-mid/s.R>0)lo=mid;else hi=mid;}
+  const V=(lo+hi)/2;return{V,I:V/s.R};
+}
+
+/* ---------- Estado ---------- */
+const S={src:'sun',lam:550,G:1000,th:0,mode:'load',R:15,T:25,Ns:36,Np:1};
+const rFromSlider=v=>Math.pow(10,v/1000*3.3-0.3); // 0.5 Ω … 1000 Ω
+const sliderFromR=R=>Math.round((Math.log10(R)+0.3)/3.3*1000);
+let M=model(S),OP=opPoint(M,S);
+
+/* ---------- Formato ---------- */
+const f=(x,d)=>x.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+function fA(x){return x<1?f(x*1000,0)+' mA':f(x,2)+' A';}
+function fW(x){return x<1?f(x*1000,0)+' mW':f(x,x<10?2:1)+' W';}
+
+/* ---------- Controles ---------- */
+function segment(id,key,after){
+  const seg=$(id);
+  seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    S[key]=b.dataset.v;[...seg.children].forEach(x=>x.setAttribute('aria-pressed',x===b));after&&after();update();});
+}
+segment('srcSeg','src',()=>{$('lam').disabled=S.src==='sun';});
+segment('modeSeg','mode',()=>{$('rBox').style.display=S.mode==='load'?'':'none';});
+const bind=(id,key,conv)=>$(id).addEventListener('input',e=>{S[key]=conv?conv(+e.target.value):+e.target.value;update();});
+bind('lam','lam');bind('G','G');bind('th','th');bind('T','T');bind('Ns','Ns');bind('Np','Np');bind('R','R',rFromSlider);
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{S.th=+b.dataset.th;$('th').value=S.th;update();}));
+$('toMpp').addEventListener('click',()=>{const m=model(S);if(m.mpp.I>0){S.R=m.mpp.V/m.mpp.I;$('R').value=sliderFromR(S.R);}update();});
+
+/* ---------- Lectura de resultados ---------- */
+function update(){
+  M=model(S);OP=opPoint(M,S);
+  $('lamOut').textContent=S.src==='sun'?'espectro solar':S.lam+' nm';
+  $('GOut').textContent=S.G+' W/m²';
+  $('thOut').textContent=S.th+'°';
+  $('ROut').textContent=(S.R<10?f(S.R,1):f(S.R,0))+' Ω';
+  $('TOut').textContent=S.T+' °C';
+  $('NsOut').textContent=S.Ns;$('NpOut').textContent=S.Np;
+  if(S.src==='sun'){$('roE').textContent='0.8 a 4 eV · mezcla';}
+  else{const e=eph(S.lam);$('roE').textContent=f(e,2)+' eV · '+(e>=EG?'alcanza ✓':'no alcanza ✗');}
+  $('roG').textContent=f(M.g.tot,0)+' W/m²';
+  $('roV').textContent=f(OP.V,2)+' V';
+  $('roI').textContent=fA(OP.I);
+  $('roP').textContent=fW(OP.V*OP.I);
+  $('roVoc').textContent=f(M.Voc,2)+' V';
+  $('roIsc').textContent=fA(M.Isc);
+  $('kVoc').textContent=f(M.Voc,2)+' V';$('kIsc').textContent=fA(M.Isc);
+  $('kPm').textContent=fW(M.mpp.P);$('kVmp').textContent=f(M.mpp.V,2)+' V';$('kImp').textContent=fA(M.mpp.I);
+  $('kFF').textContent=M.Voc>0&&M.Isc>0?f(M.mpp.P/(M.Voc*M.Isc)*100,0)+' %':'—';
+  angTable();drawCharts();if(!track)setCaption(autoCaption());
+}
+
+function angTable(){
+  const rows=[['Perpendicular al sol',0],['Boca arriba',35],['De canto',90],['Boca abajo',180]];
+  const ref=model({...S,src:'sun',th:0});
+  $('angTable').innerHTML=rows.map(([n,t])=>{const m=model({...S,src:'sun',th:t});
+    const pct=ref.Isc>0?' ('+f(m.Isc/ref.Isc*100,0)+' %)':'';
+    return `<tr><td>${n}</td><td>${t}°</td><td>${f(m.g.tot,0)} W/m²</td><td><b>${fA(m.Isc)}</b>${pct}</td><td><b>${f(m.Voc,1)} V</b></td></tr>`;}).join('');
+}
+
+/* ---------- Narración ---------- */
+const capEl=$('caption');
+function setCaption(html){if(capEl.innerHTML!==html)capEl.innerHTML=html;}
+function autoCaption(){
+  const e=eph(S.lam);
+  if(S.G===0)return '<b>Sin luz</b>No llegan fotones, así que no se crean pares electrón-hueco: ni voltaje ni corriente.';
+  if(S.src==='mono'&&e<EG)return `<b>Fotones sin energía suficiente</b>A ${S.lam} nm cada fotón trae ${f(e,2)} eV, menos que los 1.12 eV de la brecha del silicio. Atraviesan la celda sin liberar electrones: no hay corriente aunque la luz sea intensa.`;
+  if(S.th>=90&&S.src==='mono')return '<b>La luz llega por detrás</b>El contacto metálico trasero refleja los fotones. Sin luz en la cara activa no se generan cargas.';
+  if(S.th>=90)return '<b>La luz directa llega por detrás</b>El contacto trasero refleja el sol directo. La cara activa solo recibe la poca luz difusa y reflejada del suelo: aparece voltaje, pero la corriente es muy pequeña.';
+  if(S.mode==='open')return `<b>Circuito abierto: hay voltaje, no hay corriente</b>Los electrones se juntan en la capa n y los huecos en la capa p. Esa separación de carga es el voltaje de circuito abierto (V<sub>oc</sub> = ${f(M.Voc,2)} V), pero la carga no tiene por dónde circular.`;
+  if(S.mode==='short')return `<b>Cortocircuito: corriente máxima, voltaje cero</b>Toda la carga separada circula sin pasar por una carga útil (I<sub>sc</sub> = ${fA(M.Isc)}). Como V = 0, la potencia entregada es cero.`;
+  const eff=M.mpp.P>0?OP.V*OP.I/M.mpp.P*100:0;
+  return `<b>Con carga: la celda entrega potencia</b>Los electrones salen por el frente, pasan por el foco y regresan por el contacto trasero. P = V · I = ${f(OP.V,2)} V × ${fA(OP.I)} = ${fW(OP.V*OP.I)}, que es el ${f(eff,0)} % de la máxima posible en estas condiciones.`;
+}
+const stepCap={
+  1:p=>`<b>Paso 1 · Llega un fotón</b>Viaja desde el sol con λ = ${p.l} nm, es decir E = h·c/λ = ${f(eph(p.l),2)} eV.`,
+  2:p=>`<b>Paso 2 · Se crea un par electrón-hueco</b>El fotón se absorbe y sube un electrón a la banda de conducción, dejando un hueco (+). Los ${f(Math.max(eph(p.l)-EG,0),2)} eV que sobran sobre la brecha se pierden como calor.`,
+  3:()=>'<b>Paso 3 · La unión PN separa las cargas</b>El campo eléctrico de la unión empuja al electrón hacia la capa n y al hueco hacia la capa p. Gracias a esto la celda funciona como fuente.',
+  4:()=>S.mode==='open'?'<b>Paso 4 · Circuito abierto</b>El electrón no tiene por dónde salir y se queda en la capa n. Al acumularse carga aparece el voltaje de circuito abierto, pero no circula corriente.':'<b>Paso 4 · Circula corriente</b>El electrón sale por el contacto frontal, recorre el circuito y entrega su energía a la carga.',
+  done:()=>S.mode==='open'?'<b>Listo</b>El electrón quedó acumulado en la capa n, junto con otros: eso es el voltaje. Cierra el circuito para que circulen.':'<b>Listo: ciclo completo</b>El electrón volvió por el contacto trasero y se recombinó con un hueco. Cada electrón que da la vuelta suma a la corriente.',
+  sub:p=>`<b>El fotón pasó de largo</b>Traía ${f(eph(p.l),2)} eV, menos que la brecha del silicio (1.12 eV). Atravesó la celda sin liberar ningún electrón.`,
+  deep:()=>'<b>El fotón no se absorbió</b>Llegó hasta el fondo de la celda sin ser absorbido. Le pasa a parte del infrarrojo cercano, que penetra mucho en el silicio.',
+  back:()=>'<b>El fotón rebotó</b>Chocó con el contacto metálico trasero: por detrás la celda no convierte luz.',
+  recomb:()=>'<b>Recombinación</b>El electrón se encontró con un hueco antes de llegar a la unión y su energía se perdió como calor. Es una de las pérdidas reales de una celda.'
+};
+let track=null; // {stage, p}
+function setStage(stage,p){
+  if(!track)return;track.stage=stage;if(p)track.p=p;
+  setCaption(stepCap[stage](track.p));
+  [1,2,3,4].forEach(i=>$('st'+i).classList.toggle('on',stage===i||(stage==='done'&&i===4)));
+}
+function clearSteps(){[1,2,3,4].forEach(i=>$('st'+i).classList.remove('on'));}
+
+/* ---------- Animación ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+const W=760,H=520,CX=300,CY=260,RAD=220;
+const C={x0:140,x1:460,top:200,nB:232,jB:252,pB:312,bot:320};
+const PATH=[[475,209],[500,209],[500,120],[690,120],[690,400],[500,400],[500,316],[466,316]];
+let scale=1;
+function resize(){const dpr=window.devicePixelRatio||1,w=cv.clientWidth||W;scale=w/W;cv.width=Math.round(w*dpr);cv.height=Math.round(H*scale*dpr);cv.style.height=(H*scale)+'px';ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);}
+window.addEventListener('resize',()=>{resize();drawCharts();});
+
+function lamColor(l){
+  if(l<380)return'#6b2fbf';if(l>780)return'#7a1f1f';
+  let r,g,b;
+  if(l<440){r=-(l-440)/60;g=0;b=1}else if(l<490){r=0;g=(l-440)/50;b=1}else if(l<510){r=0;g=1;b=-(l-510)/20}
+  else if(l<580){r=(l-510)/70;g=1;b=0}else if(l<645){r=1;g=-(l-645)/65;b=0}else{r=1;g=0;b=0}
+  const k=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(780-l)/80:1;
+  const c=x=>Math.round(255*Math.pow(x*k,.8));return`rgb(${c(r)},${c(g)},${c(b)})`;
+}
+const SUN_SPEC=[[350,3],[420,8],[480,11],[540,12],[600,12],[660,11],[720,10],[800,10],[900,8],[1000,6],[1200,5],[1500,4]];
+const SPEC_SUM=SUN_SPEC.reduce((a,x)=>a+x[1],0);
+function sampleLam(){let r=Math.random()*SPEC_SUM;for(const[l,w]of SUN_SPEC){if((r-=w)<=0)return Math.round(l+(Math.random()-.5)*50);}return 600;}
+const DEPTH=[[300,.01],[400,.04],[500,.12],[600,.25],[700,.45],[800,.7],[900,1],[1000,1.6],[1100,4]];
+function depthMean(l){if(l<=300)return .01;for(let i=1;i<DEPTH.length;i++){if(l<=DEPTH[i][0]){const[a,fa]=DEPTH[i-1],[b,fb]=DEPTH[i];return fa+(fb-fa)*(l-a)/(b-a);}}return 6;}
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+
+let photons=[],carriers=[],flashes=[],accDir=0,accDif=0,single=false,paused=false,last=0,visible=true;
+function sunPos(){const t=S.th*Math.PI/180;return[CX-RAD*Math.sin(t),CY-RAD*Math.cos(t)];}
+
+function spawnPhoton(diffuse,tracked){
+  const l=S.src==='sun'?sampleLam():S.lam;
+  let x,y,tx,ty,back=false;
+  if(diffuse){x=40+Math.random()*680;y=-8;tx=C.x0+8+Math.random()*(C.x1-C.x0-16);ty=C.top;}
+  else{[x,y]=sunPos();back=S.th>=90;tx=C.x0+12+Math.random()*(C.x1-C.x0-24);ty=back?C.bot:C.top;}
+  const d=Math.hypot(tx-x,ty-y)||1;
+  const p={x,y,dx:(tx-x)/d,dy:(ty-y)/d,l,st:'fly',back,alpha:1,tracked,col:lamColor(l)};
+  photons.push(p);if(tracked){track={stage:1,p};setStage(1,p);}
+}
+function absorb(p){
+  const reg=p.y<C.nB?'n':p.y<C.jB?'j':'p';
+  const e={type:'e',x:p.x,y:p.y,st:reg==='p'?'diff':reg==='j'?'up':'n',life:2.5+3*Math.random(),ty:C.top+8+Math.random()*16,tracked:p.tracked,age:0};
+  const h={type:'h',x:p.x+3,y:p.y,st:reg==='n'?'diff':reg==='j'?'down':'p',age:0};
+  if(e.st==='n')e.ty=Math.min(Math.max(p.y,C.top+6),C.nB-6);
+  carriers.push(e,h);flashes.push({x:p.x,y:p.y,r:2,a:1,col:p.col});
+  if(p.tracked){setStage(2);track.e=e;}
+}
+function walk(o,dt,amp){o.x+=gauss()*Math.sqrt(dt)*amp;o.y+=gauss()*Math.sqrt(dt)*amp;o.x=Math.min(Math.max(o.x,C.x0+4),C.x1-4);}
+function step(dt){
+  const g=geff(S);
+  if(!single&&!paused){
+    const k=S.src==='mono'?S.lam/700:1;
+    accDir+=20*g.dir/1000*k*dt;accDif+=20*g.dif/1000*dt;
+    while(accDir>=1){accDir--;if(photons.length<180)spawnPhoton(false,false);}
+    while(accDif>=1){accDif--;if(photons.length<180)spawnPhoton(true,false);}
+  }
+  const v=330;
+  for(const p of photons){
+    p.x+=p.dx*v*dt;p.y+=p.dy*v*dt;
+    if(p.st==='fly'){
+      if(!p.back&&p.y>=C.top){
+        p.y=C.top;p.st='in';const n=Math.hypot(p.dx*.35,p.dy);p.dx=p.dx*.35/n;p.dy=p.dy/n;
+        p.absY=eph(p.l)<EG?Infinity:C.top-depthMean(p.l)*120*Math.log(Math.random());
+      }else if(p.back&&p.y<=C.bot&&p.x>C.x0&&p.x<C.x1){
+        p.y=C.bot;p.dy=-p.dy;p.st='out';flashes.push({x:p.x,y:p.y,r:2,a:.7,col:'#8a959e'});
+        if(p.tracked)setStage('back');
+      }else if(p.y>H+20||p.y<-30||p.x<-30||p.x>W+30)p.dead=true;
+    }else if(p.st==='in'){
+      if(p.y>=p.absY&&p.absY<C.bot-3){absorb(p);p.dead=true;}
+      else if(p.y>=C.bot-3){p.y=C.bot-3;p.dy=-p.dy;p.st='out';if(p.tracked)setStage(eph(p.l)<EG?'sub':'deep');}
+    }else{p.alpha-=dt*1.4;if(p.alpha<=0)p.dead=true;}
+  }
+  photons=photons.filter(p=>!p.dead);
+  const open=S.mode==='open';
+  let accE=0,accH=0;
+  for(const c of carriers){
+    c.age+=dt;
+    if(c.type==='e'){
+      switch(c.st){
+        case'diff':walk(c,dt,55);c.y-=12*dt;c.y=Math.min(c.y,C.pB-4);c.life-=dt;
+          if(c.y<=C.jB+1){c.st='up';if(c.tracked)setStage(3);}
+          else if(c.life<=0){c.dead=true;flashes.push({x:c.x,y:c.y,r:2,a:.8,col:'#9aa8b3'});if(c.tracked)setStage('recomb');}
+          break;
+        case'up':c.y-=170*dt;if(c.tracked&&track.stage===2)setStage(3);if(c.y<=C.nB-8){c.st='n';}break;
+        case'n':
+          if(c.tracked&&(track.stage===2||track.stage===3)&&c.age>.35)setStage(4);
+          if(!open){c.x+=95*dt;c.y+=(c.ty-c.y)*Math.min(1,4*dt);if(c.x>=C.x1+2){c.st='wire';c.k=0;c.x=PATH[0][0];c.y=PATH[0][1];}}
+          else{walk(c,dt,30);c.y=Math.min(Math.max(c.y,C.top+5),C.nB-5);accE++;c.held=(c.held||0)+dt;if(c.tracked&&c.held>1.4&&track.stage===4)setStage('done');}
+          break;
+        case'wire':{if(open&&c.k<3&&!c.tracked){c.dead=true;break;}let rem=330*dt;
+          while(rem>0&&c.k<PATH.length-1){const[tx,ty]=PATH[c.k+1],d=Math.hypot(tx-c.x,ty-c.y);if(d<=rem){c.x=tx;c.y=ty;c.k++;rem-=d;}else{c.x+=(tx-c.x)/d*rem;c.y+=(ty-c.y)/d*rem;rem=0;}}
+          if(c.k>=PATH.length-1){c.st='back';c.stop=C.x1-20-Math.random()*240;}
+          break;}
+        case'back':c.x-=110*dt;if(c.x<=c.stop){c.dead=true;flashes.push({x:c.x,y:c.y,r:2,a:.9,col:'#f5a11a'});if(c.tracked)setStage('done');}break;
+      }
+    }else{
+      switch(c.st){
+        case'diff':walk(c,dt,40);c.y=Math.max(c.y,C.top+3);if(c.y>=C.nB-1)c.st='down';break;
+        case'down':c.y+=170*dt;if(c.y>=C.jB+8)c.st='p';break;
+        case'p':walk(c,dt,40);c.y+=20*dt;c.y=Math.max(c.y,C.jB+3);
+          if(c.y>=C.pB-6){if(open){c.st='acc';}else{c.dead=true;}}
+          break;
+        case'acc':walk(c,dt,25);c.y=Math.min(Math.max(c.y,C.pB-15),C.pB-5);accH++;if(!open&&Math.random()<dt*2.5)c.dead=true;break;
+      }
+    }
+  }
+  // límite de carga acumulada con circuito abierto (recombinación)
+  if(accE>45){let n=accE-45;for(const c of carriers){if(n<=0)break;if(c.type==='e'&&c.st==='n'&&!c.tracked){c.dead=true;n--;}}}
+  if(accH>45){let n=accH-45;for(const c of carriers){if(n<=0)break;if(c.type==='h'&&c.st==='acc'){c.dead=true;n--;}}}
+  carriers=carriers.filter(c=>!c.dead);
+  for(const fl of flashes){fl.r+=30*dt;fl.a-=dt*2;}
+  flashes=flashes.filter(fl=>fl.a>0);
+}
+
+/* dibujo */
+function txt(s,x,y,o={}){ctx.font=`${o.w||500} ${o.size||13}px Barlow, 'Segoe UI', Arial, sans-serif`;ctx.fillStyle=o.col||'#1f2f3d';ctx.textAlign=o.align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#f3f7f8';ctx.fillRect(0,0,W,H);
+  txt('Girar la celda = mover el sol',14,20,{col:'#424443',size:12});
+  // órbita del sol
+  ctx.setLineDash([3,6]);ctx.strokeStyle='#c9d6de';ctx.lineWidth=1;ctx.beginPath();ctx.arc(CX,CY,RAD,Math.PI,2*Math.PI);ctx.stroke();
+  ctx.beginPath();ctx.arc(CX,CY,RAD,0,Math.PI);ctx.stroke();ctx.setLineDash([]);
+  const[sx,sy]=sunPos();
+  // rayo guía
+  ctx.strokeStyle='rgba(245,161,26,.45)';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(CX,S.th>=90?C.bot:C.top);ctx.stroke();ctx.setLineDash([]);
+  // celda
+  ctx.fillStyle='#cfe9f7';ctx.fillRect(C.x0,C.top,C.x1-C.x0,C.nB-C.top);
+  ctx.fillStyle='#fde7b0';ctx.fillRect(C.x0,C.nB,C.x1-C.x0,C.jB-C.nB);
+  ctx.fillStyle='#c9d7e6';ctx.fillRect(C.x0,C.jB,C.x1-C.x0,C.pB-C.jB);
+  ctx.fillStyle='#8a959e';ctx.fillRect(C.x0,C.pB,C.x1-C.x0,C.bot-C.pB);
+  // iones en la unión
+  for(let x=C.x0+14;x<C.x1-6;x+=22){txt('+',x,C.nB+5,{col:'rgba(184,110,0,.7)',size:11,align:'center',w:600});txt('−',x+11,C.jB-5,{col:'rgba(15,48,80,.6)',size:11,align:'center',w:600});}
+  // campo E
+  ctx.strokeStyle='#b86e00';ctx.fillStyle='#b86e00';ctx.lineWidth=1.5;
+  for(const ax of[C.x0+60,C.x1-60]){ctx.beginPath();ctx.moveTo(ax-24,C.nB+10);ctx.lineTo(ax+18,C.nB+10);ctx.stroke();}
+  // dedos frontales
+  ctx.fillStyle='#5b6670';for(let x=C.x0+20;x<C.x1-10;x+=46)ctx.fillRect(x,C.top-4,6,5);
+  // pestañas
+  ctx.fillStyle='#5b6670';ctx.fillRect(C.x1,204,15,10);ctx.fillRect(C.x1,312,15,8);
+  ctx.strokeStyle='#184469';ctx.lineWidth=1;ctx.strokeRect(C.x0,C.top,C.x1-C.x0,C.bot-C.top);
+  // etiquetas de capas
+  txt('Tipo n',512,C.top+16,{w:600,col:'#184469'});
+  txt('Unión PN · campo E',512,C.nB+10,{w:600,col:'#b86e00'});
+  txt('Tipo p',512,C.jB+30,{w:600,col:'#184469'});
+  txt('Contacto trasero',512,C.pB+20,{w:600,col:'#424443',size:12});
+  // circuito
+  const I=OP.I,closed=S.mode!=='open';
+  ctx.strokeStyle='#184469';ctx.lineWidth=3;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(...PATH[0]);
+  for(let i=1;i<PATH.length;i++){const[x,y]=PATH[i];if(i===3){ctx.lineTo(578,120);ctx.moveTo(612,120);}ctx.lineTo(x,y);}ctx.stroke();
+  // interruptor
+  ctx.beginPath();ctx.arc(578,120,3.5,0,7);ctx.arc(612,120,3.5,0,7);ctx.fillStyle='#184469';ctx.fill();
+  ctx.beginPath();ctx.moveTo(578,120);closed?ctx.lineTo(612,120):ctx.lineTo(606,96);ctx.stroke();
+  txt(closed?'Interruptor cerrado':'Interruptor abierto',595,106-(closed?0:10),{size:11,col:'#424443',align:'center'});
+  // carga
+  if(S.mode==='short'){txt('Corto',702,215,{w:600,col:'#184469',size:12});}
+  else{
+    const glow=Math.min(1,I/1.2);
+    if(glow>.01){const gr=ctx.createRadialGradient(690,215,4,690,215,60*glow+14);gr.addColorStop(0,`rgba(252,192,42,${.8*glow+.1})`);gr.addColorStop(1,'rgba(252,192,42,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(690,215,60*glow+14,0,7);ctx.fill();}
+    ctx.beginPath();ctx.arc(690,215,16,0,7);ctx.fillStyle=glow>.01?'#fff3c4':'#ffffff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#184469';ctx.stroke();
+    ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(682,223);ctx.lineTo(686,209);ctx.lineTo(690,219);ctx.lineTo(694,209);ctx.lineTo(698,223);ctx.stroke();
+    txt('Foco',712,215,{w:600,col:'#184469',size:12});
+  }
+  // amperímetro
+  ctx.beginPath();ctx.arc(690,330,14,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#184469';ctx.stroke();
+  txt('A',690,331,{w:700,col:'#184469',align:'center'});
+  txt(fA(I),670,330,{w:600,col:'#0f3050',align:'right',size:13});
+  txt(f(OP.V,1)+' V',600,400+16,{w:600,col:'#0f3050',align:'center',size:13});
+  txt('voltaje del panel',600,400+32,{col:'#424443',align:'center',size:11});
+  // vista real
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.strokeStyle='#dbe5ea';ctx.lineWidth=1;ctx.beginPath();ctx.rect(606,12,146,80);ctx.fill();ctx.stroke();
+  txt('Vista real',746,24,{size:11,col:'#424443',align:'right',w:600});
+  ctx.strokeStyle='#7aa35a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(614,82);ctx.lineTo(744,82);ctx.stroke();
+  ctx.beginPath();ctx.arc(628,30,8,0,7);ctx.fillStyle='#fcc02a';ctx.fill();ctx.strokeStyle='#f5a11a';ctx.lineWidth=1.5;ctx.stroke();
+  {const px=700,py=60,base=Math.atan2(30-py,628-px),na=base+S.th*Math.PI/180;
+   const nx=Math.cos(na),ny=Math.sin(na),tx=-ny,ty=nx,L=22;
+   ctx.lineCap='round';ctx.lineWidth=5;ctx.strokeStyle='#184469';ctx.beginPath();ctx.moveTo(px-tx*L,py-ty*L);ctx.lineTo(px+tx*L,py+ty*L);ctx.stroke();
+   ctx.lineWidth=2;ctx.strokeStyle='#8fd0f0';ctx.beginPath();ctx.moveTo(px-tx*L+nx*3.5,py-ty*L+ny*3.5);ctx.lineTo(px+tx*L+nx*3.5,py+ty*L+ny*3.5);ctx.stroke();
+   ctx.lineWidth=1.2;ctx.strokeStyle='#b86e00';ctx.beginPath();ctx.moveTo(px+nx*5,py+ny*5);ctx.lineTo(px+nx*16,py+ny*16);ctx.stroke();ctx.lineCap='butt';}
+  // portadores
+  for(const c of carriers){
+    if(c.type==='e'){ctx.beginPath();ctx.arc(c.x,c.y,4,0,7);ctx.fillStyle='#0f3050';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='#8fd0f0';ctx.stroke();}
+    else{ctx.beginPath();ctx.arc(c.x,c.y,4,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#f5a11a';ctx.stroke();}
+    if(c.tracked){ctx.setLineDash([3,3]);ctx.strokeStyle='#b86e00';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(c.x,c.y,10,0,7);ctx.stroke();ctx.setLineDash([]);}
+  }
+  // fotones
+  for(const p of photons){
+    ctx.globalAlpha=Math.max(p.alpha,0)*(p.st==='in'?.85:1);
+    ctx.strokeStyle=p.col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-p.dx*14,p.y-p.dy*14);ctx.lineTo(p.x,p.y);ctx.stroke();
+    ctx.beginPath();ctx.arc(p.x,p.y,p.tracked?5.5:3.6,0,7);ctx.fillStyle=p.col;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#0f3050';ctx.stroke();
+    if(p.tracked){ctx.setLineDash([3,3]);ctx.strokeStyle='#b86e00';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,11,0,7);ctx.stroke();ctx.setLineDash([]);}
+    ctx.globalAlpha=1;
+  }
+  for(const fl of flashes){ctx.globalAlpha=Math.max(fl.a,0);ctx.strokeStyle=fl.col;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fl.x,fl.y,fl.r,0,7);ctx.stroke();}
+  ctx.globalAlpha=1;
+  // sol
+  const gr=ctx.createRadialGradient(sx,sy,6,sx,sy,40);gr.addColorStop(0,'rgba(252,192,42,.55)');gr.addColorStop(1,'rgba(252,192,42,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sx,sy,40,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(sx,sy,17,0,7);ctx.fillStyle=S.src==='sun'?'#fcc02a':lamColor(S.lam);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#f5a11a';ctx.stroke();
+  txt(S.src==='sun'?'Sol':'Lámpara',sx,sy+30,{w:600,col:'#0f3050',align:'center',size:12});
+  if(paused){ctx.fillStyle='rgba(15,48,80,.8)';ctx.fillRect(14,H-40,92,26);txt('En pausa',60,H-27,{col:'#fff',w:600,align:'center',size:12});}
+}
+function loop(t){
+  const dt=Math.min((t-last)/1000||0,.05);last=t;
+  if(visible){if(!paused)step(dt*(single?.55:1));draw();}
+  requestAnimationFrame(loop);
+}
+$('one').addEventListener('click',()=>{
+  single=true;paused=false;$('pause').textContent='Pausa';
+  photons.forEach(p=>p.tracked=false);carriers.forEach(c=>c.tracked=false);
+  spawnPhoton(false,true);
+});
+$('cont').addEventListener('click',()=>{single=false;paused=false;track=null;clearSteps();photons.forEach(p=>p.tracked=false);carriers.forEach(c=>c.tracked=false);$('pause').textContent='Pausa';setCaption(autoCaption());});
+$('pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'Seguir':'Pausa';});
+if('IntersectionObserver'in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;},{threshold:0}).observe(cv);
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)paused=true,$('pause').textContent='Seguir';
+
+/* ---------- Gráficas I-V y P-V ---------- */
+const charts={iv:{cv:$('cIV'),tip:$('tipIV'),wrap:$('wrapIV'),col:'#184469'},pv:{cv:$('cPV'),tip:$('tipPV'),wrap:$('wrapPV'),col:'#b86e00'}};
+let hoverV=null;
+function nice(max){const p=Math.pow(10,Math.floor(Math.log10(max)));for(const m of[1,2,2.5,5,10])if(max/(m*p)<=6)return m*p;return 10*p;}
+function drawCharts(){
+  const ref=model({...S,src:'sun',G:1000,th:0,T:25,stc:true});
+  const Vmax=Math.max(ref.Voc,M.Voc)*1.08||1;
+  const Imax=Math.max(ref.Isc,M.Isc)*1.15||1;
+  const Pmax=Math.max(ref.mpp.P,M.mpp.P)*1.18||1;
+  for(const key of['iv','pv']){
+    const ch=charts[key],c=ch.cv,dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+    if(!w)continue;
+    c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const L=54,R=14,T=10,B=38,pw=w-L-R,ph=h-T-B;
+    const ymax=key==='iv'?Imax:Pmax;
+    const X=v=>L+v/Vmax*pw,Y=y=>T+ph-y/ymax*ph;
+    ch.geo={L,R,T,B,pw,ph,Vmax,ymax,X,Y};
+    g.clearRect(0,0,w,h);
+    g.font="12px Barlow, 'Segoe UI', Arial, sans-serif";g.fillStyle='#424443';
+    const ys=nice(ymax),xs=nice(Vmax);
+    g.strokeStyle='#e3ebef';g.lineWidth=1;g.textAlign='right';g.textBaseline='middle';
+    for(let y=0;y<=ymax+1e-9;y+=ys){g.beginPath();g.moveTo(L,Y(y));g.lineTo(L+pw,Y(y));g.stroke();g.fillText(f(y,ys<1?(ys<.1?2:1):0),L-8,Y(y));}
+    g.textAlign='center';g.textBaseline='top';
+    for(let v=0;v<=Vmax+1e-9;v+=xs){g.fillText(f(v,xs<1?1:0),X(v),T+ph+6);}
+    g.strokeStyle='#9aa8b3';g.beginPath();g.moveTo(L,T);g.lineTo(L,T+ph);g.lineTo(L+pw,T+ph);g.stroke();
+    g.fillText('Voltaje (V)',L+pw/2,T+ph+22);
+    g.save();g.translate(13,T+ph/2);g.rotate(-Math.PI/2);g.textBaseline='middle';g.fillText(key==='iv'?'Corriente (A)':'Potencia (W)',0,0);g.restore();
+    const curve=(m,style)=>{if(m.Voc<=0)return;g.beginPath();for(let k=0;k<=200;k++){const V=m.Voc*k/200,i=Math.max(m.I(V),0),y=key==='iv'?i:V*i;k?g.lineTo(X(V),Y(y)):g.moveTo(X(V),Y(y));}style();g.stroke();g.setLineDash([]);};
+    curve(ref,()=>{g.strokeStyle='#8a99a6';g.lineWidth=1.6;g.setLineDash([5,4]);});
+    if(key==='iv'&&S.mode==='load'){g.strokeStyle='#9aa8b3';g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(X(0),Y(0));const Vl=Math.min(Vmax,ymax*S.R);g.lineTo(X(Vl),Y(Vl/S.R));g.stroke();g.setLineDash([]);
+      g.fillStyle='#424443';g.textAlign='left';g.textBaseline='bottom';const lx=Math.min(Vl,Vmax*.55);g.fillText('recta de carga',X(lx)+6,Y(lx/S.R)-2);}
+    curve(M,()=>{g.strokeStyle=ch.col;g.lineWidth=2.5;});
+    if(M.mpp.P>0){const yv=key==='iv'?M.mpp.I:M.mpp.P;g.fillStyle=ch.col;g.beginPath();g.moveTo(X(M.mpp.V),Y(yv)-6);g.lineTo(X(M.mpp.V)+6,Y(yv));g.lineTo(X(M.mpp.V),Y(yv)+6);g.lineTo(X(M.mpp.V)-6,Y(yv));g.closePath();g.fill();
+      g.fillStyle='#1f2f3d';g.font="600 12px Barlow, 'Segoe UI', Arial, sans-serif";g.textAlign='right';g.textBaseline='bottom';g.fillText('MPP',X(M.mpp.V)-8,Y(yv)-6);}
+    const oy=key==='iv'?OP.I:OP.V*OP.I;
+    g.beginPath();g.arc(X(OP.V),Y(oy),6,0,7);g.fillStyle='#fcc02a';g.fill();g.lineWidth=2;g.strokeStyle='#0f3050';g.stroke();
+    if(hoverV!==null&&hoverV<=Vmax){
+      const i=M.Voc>0&&hoverV<=M.Voc?Math.max(M.I(hoverV),0):0,y=key==='iv'?i:hoverV*i;
+      g.strokeStyle='#424443';g.lineWidth=1;g.beginPath();g.moveTo(X(hoverV),T);g.lineTo(X(hoverV),T+ph);g.stroke();
+      g.beginPath();g.arc(X(hoverV),Y(y),4.5,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle=ch.col;g.stroke();
+      ch.tip.style.display='block';ch.tip.innerHTML=`V = <b>${f(hoverV,2)} V</b><br>I = <b>${fA(i)}</b><br>P = <b>${fW(hoverV*i)}</b>`;
+      const left=c.offsetLeft+X(hoverV),top=c.offsetTop+Y(y);
+      ch.tip.style.left=(left+12+ch.tip.offsetWidth>ch.wrap.clientWidth?left-12-ch.tip.offsetWidth:left+12)+'px';
+      ch.tip.style.top=Math.max(4,top-ch.tip.offsetHeight-8)+'px';
+    }else ch.tip.style.display='none';
+  }
+}
+for(const key of['iv','pv']){
+  const ch=charts[key];
+  const mv=e=>{const r=ch.cv.getBoundingClientRect(),g=ch.geo;if(!g)return;const x=e.clientX-r.left;
+    if(x<g.L||x>g.L+g.pw){hoverV=null;}else hoverV=(x-g.L)/g.pw*g.Vmax;drawCharts();};
+  ch.cv.addEventListener('pointermove',mv);ch.cv.addEventListener('pointerdown',mv);
+  ch.cv.addEventListener('pointerleave',()=>{hoverV=null;drawCharts();});
+}
+
+/* ---------- Inicio ---------- */
+resize();
+S.R=(()=>{const m=model(S);return m.mpp.V/m.mpp.I;})();$('R').value=sliderFromR(S.R);
+update();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

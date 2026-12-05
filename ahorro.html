@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de ahorro solar en Culiacán · Solar Innovators</title>
+<meta name="description" content="Cómo cobra CFE la luz por bloques en Culiacán (tarifa 1F), cuánto sol hay en el año y cuánto dinero ahorrarías con paneles solares, con el tiempo de recuperación de la inversión.">
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#184469; --navy-deep:#0f3050; --sun:#fcc02a; --amber:#f5a11a; --amber-ink:#b86e00; --sky:#8fd0f0; --mist:#f3f7f8; --ink:#1f2f3d; --gray:#424443; --line:#dbe5ea;
+  --cfe:#2f6fa8; --pv:#b86e00;
+  --head:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --body:'Barlow','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font-family:var(--body);color:var(--ink);background:var(--mist);line-height:1.6;font-size:18px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.05;color:var(--navy);letter-spacing:.01em;text-wrap:balance}
+h2{font-size:clamp(2rem,4.5vw,3rem);margin-bottom:12px}
+h3{font-size:1.45rem;margin-bottom:6px}
+p,li{text-wrap:pretty}
+p.lead{max-width:66ch;color:var(--gray);margin-bottom:36px}
+section{padding:80px 0}
+.white{background:#fff}
+
+nav{position:sticky;top:0;z-index:5;background:rgba(243,247,248,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+nav .brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:1.35rem;color:var(--navy);text-decoration:none}
+nav .brand img{width:38px;height:38px}
+nav ul{display:flex;gap:24px;list-style:none;font-weight:500;font-size:.95rem;align-items:center}
+nav ul a{text-decoration:none;color:var(--navy)}
+nav ul a:hover{color:var(--amber)}
+nav ul a.back{border:2px solid var(--navy);padding:4px 12px;border-radius:6px}
+nav ul a.back:hover{background:var(--navy);color:#fff}
+@media(max-width:860px){nav ul li:not(:last-child){display:none}}
+
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding:64px 0 0}
+.hero::before{content:"";position:absolute;width:700px;height:700px;border-radius:50%;right:-200px;bottom:-440px;background:var(--sun)}
+.hero::after{content:"";position:absolute;width:920px;height:920px;border-radius:50%;right:-310px;bottom:-550px;border:3px solid var(--amber);opacity:.6}
+.hero .wrap{position:relative;z-index:1}
+.tag{display:inline-block;font-family:var(--head);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;color:var(--navy-deep);background:var(--sky);padding:3px 12px;border-radius:4px;margin-bottom:16px}
+.hero h1{color:#fff;font-size:clamp(2.6rem,6.4vw,4.8rem);margin-bottom:18px;max-width:17ch}
+.hero p{max-width:58ch;color:#d6e6f2;font-size:1.15rem;margin-bottom:30px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:6px;font-weight:600;text-decoration:none;font-size:1rem;border:0;cursor:pointer;font-family:var(--body)}
+.btn.primary{background:var(--sun);color:var(--navy-deep)}
+.btn.primary:hover{background:var(--amber)}
+.btn.ghost{border:2px solid var(--sky);color:#fff;background:transparent}
+.btn.ghost:hover{background:rgba(143,208,240,.15)}
+.btn.line{border:2px solid var(--navy);color:var(--navy);background:#fff;padding:8px 14px;font-size:.88rem}
+.btn.line:hover{background:var(--mist)}
+.chain{position:relative;z-index:1;margin-top:60px;background:var(--navy-deep);border-top:4px solid var(--sky)}
+.chain ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);max-width:1180px;margin:0 auto}
+.chain li{padding:20px 24px;border-right:1px solid rgba(143,208,240,.25);font-family:var(--head);font-size:1.4rem;font-weight:600;color:#fff}
+.chain li:last-child{border-right:0}
+.chain li small{display:block;font-family:var(--body);font-weight:400;font-size:.8rem;color:var(--sky)}
+@media(max-width:860px){.chain ol{grid-template-columns:1fr 1fr}.chain li{border-bottom:1px solid rgba(143,208,240,.25)}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.eq{background:var(--mist);border-left:5px solid var(--sky);padding:12px 16px;font-family:'Cambria Math','STIX Two Math',Cambria,serif;font-size:1.05rem;color:var(--navy-deep);margin:14px 0}
+.eq span{display:block}.eq span+span{margin-top:4px}
+.note{background:var(--mist);border-left:6px solid var(--amber);padding:20px 24px}
+.white .note{background:var(--mist)}
+.note h3{font-size:1.4rem}
+.note p,.note li{color:var(--gray);font-size:1rem}
+.note p+p{margin-top:8px}
+.note ul{padding-left:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}
+.white .card{background:var(--mist);border-color:#e3ebef}
+
+/* controles */
+.grp{padding:12px 0;border-bottom:1px solid var(--line)}
+.grp:last-child{border-bottom:0}
+.grp label,.grp .lbl{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;font-weight:600;color:var(--navy);margin-bottom:4px}
+.grp output{font-weight:500;color:var(--gray);white-space:nowrap}
+.grp small.h{display:block;font-size:.82rem;color:var(--gray);margin-top:4px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--amber-ink)}
+input[type=number],select{width:100%;padding:8px 10px;font:inherit;font-size:1rem;border:1.5px solid #b9c8d2;border-radius:6px;background:#fff;color:var(--ink)}
+input[type=number]:focus,select:focus{border-color:var(--navy)}
+.seg{display:flex;border:2px solid var(--navy);border-radius:6px;overflow:hidden}
+.seg button{flex:1;padding:8px 4px;border:0;background:#fff;color:var(--navy);font-family:var(--body);font-weight:600;font-size:.88rem;cursor:pointer}
+.seg button+button{border-left:2px solid var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:5px 11px;border:1.5px solid var(--sky);background:#fff;border-radius:20px;font-family:var(--body);font-size:.85rem;font-weight:600;color:var(--navy);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chips button:hover{border-color:var(--amber)}
+.bim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bim label{display:block;font-size:.8rem;font-weight:600;color:var(--navy)}
+.bim label span{display:block;font-weight:400;color:var(--gray)}
+
+/* bloques */
+.ladder{display:flex;height:54px;border-radius:6px;overflow:hidden;gap:2px;background:#fff;margin:16px 0 6px}
+.ladder div{min-width:0;transition:flex-grow .25s}
+.ladderAx{display:flex;justify-content:space-between;font-size:.8rem;color:var(--gray)}
+table{width:100%;border-collapse:collapse;font-size:.96rem}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--head);font-weight:600;font-size:1.05rem;color:var(--navy)}
+td i.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+tfoot td{font-weight:600;border-bottom:0}
+.big{font-family:var(--head);font-weight:700;color:var(--navy);font-size:2.2rem;line-height:1}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pair div{background:var(--navy);color:#fff;border-radius:6px;padding:12px 14px}
+.pair small{display:block;color:var(--sky);font-size:.8rem}
+.pair b{font-family:var(--head);font-size:1.6rem;color:var(--sun);font-weight:600}
+
+/* gráficas */
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--navy-deep);color:#fff;font-size:.82rem;padding:6px 10px;border-radius:6px;white-space:nowrap;display:none;z-index:3;line-height:1.45}
+.tip b{color:var(--sun);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:16px;font-size:.88rem;color:var(--gray);margin-top:8px}
+.keys i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.keys i.ln{width:22px;height:0;border-top:2.5px solid;border-radius:0;vertical-align:4px}
+.keys i.dash{width:22px;height:0;border-top:2px dashed #6b7a86;border-radius:0;vertical-align:4px}
+
+/* simulador */
+.simgrid>*,.two>*,.panelc,.card{min-width:0}
+.tscroll{overflow-x:auto}
+.simgrid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:980px){.simgrid{grid-template-columns:1fr}}
+.ctrl{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 18px 8px;position:sticky;top:80px}
+@media(max-width:980px){.ctrl{position:static}}
+.ctrl h3{font-size:1.3rem;margin-bottom:2px}
+.payback{background:var(--navy);color:#fff;border-radius:8px 8px 0 0;padding:22px 24px 0;display:grid;gap:6px}
+
+.payback small{color:var(--sky);font-size:.9rem;grid-column:1/-1;position:relative;z-index:1}
+.payback b{font-family:var(--head);font-size:clamp(2.4rem,5vw,3.4rem);color:var(--sun);line-height:1;position:relative;z-index:1}
+.payback span{color:#d6e6f2;font-size:1rem;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);margin:18px -24px 0;border-top:1px solid rgba(143,208,240,.3)}
+.kpis div{padding:14px 24px 16px;border-left:1px solid rgba(143,208,240,.3)}
+.kpis div:first-child{border-left:0}
+.kpis small{display:block;font-size:.82rem;color:var(--sky);line-height:1.3}
+.kpis b{font-family:var(--head);font-size:1.6rem;color:#fff;font-weight:600;white-space:nowrap}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis div:nth-child(3){border-left:0}.kpis div:nth-child(n+3){border-top:1px solid rgba(143,208,240,.3)}}
+.panelc.join{border-radius:0 0 8px 8px;border-top:0}
+.panelc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 18px 12px;margin-bottom:24px}
+.panelc .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.panelc .head p{font-size:.9rem;color:var(--gray)}
+.flag{display:none;margin-top:12px;background:#fff3e0;border-left:5px solid var(--amber-ink);padding:10px 14px;font-size:.95rem}
+.flag.on{display:block}
+.selrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 4px}
+.selrow .chips button{padding:4px 9px;font-size:.8rem}
+
+details.data{margin-top:12px;font-size:.92rem}
+details.data summary,details.grp summary{cursor:pointer;font-weight:600;color:var(--navy)}
+details.data table{margin-top:8px;font-size:.88rem;white-space:nowrap}
+@media (prefers-reduced-motion: no-preference){
+  details::details-content{transition:block-size .25s,content-visibility .25s allow-discrete;interpolate-size:allow-keywords;overflow:clip}
+  details:not([open])::details-content{block-size:0}
+}
+footer{background:var(--navy-deep);color:#b9d3e6;padding:36px 0;font-size:.9rem}
+footer .wrap{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+footer img{width:48px;height:48px;vertical-align:middle;margin-right:12px}
+footer p{max-width:62ch}
+footer a{color:var(--sun)}
+.src{font-size:.88rem;color:var(--gray)}
+.src li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ladder div{transition:none}}
+@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="logo.webp" width="420" height="420" alt="">Solar Innovators</a>
+    <ul>
+      <li><a href="#bloques">Bloques de CFE</a></li>
+      <li><a href="#sol">Sol en Culiacán</a></li>
+      <li><a href="#simulador">Simulador de ahorro</a></li>
+      <li><a href="simulador.html">Simulador de celdas</a></li>
+      <li><a class="back" href="index.html">← Inicio</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Simulador de ahorro</span>
+    <h1>¿Cuánto te ahorras con paneles solares en Culiacán?</h1>
+    <p>Mete los kWh de tu recibo de CFE, elige el tamaño del sistema y mira cuánto dejas de pagar mes con mes, cuánto llevas ahorrado en los años que elijas y en cuánto tiempo recuperas lo invertido.</p>
+    <div class="btns">
+      <a class="btn primary" href="#simulador">Calcular mi ahorro</a>
+      <a class="btn ghost" href="#bloques">Cómo cobra CFE</a>
+    </div>
+  </div>
+  <div class="chain">
+    <ol>
+      <li>Tu consumo<small>kWh del recibo</small></li>
+      <li>Tarifa 1F<small>bloques que suben de precio</small></li>
+      <li>Sol de Culiacán<small>5.6 kWh/m² al día</small></li>
+      <li>Retorno<small>años para recuperar</small></li>
+    </ol>
+  </div>
+</header>
+
+<section id="bloques">
+  <div class="wrap">
+    <h2>CFE también vende la energía en paquetes, y cada uno cuesta más</h2>
+    <p class="lead">En el simulador de celdas vimos que la luz llega en paquetes de energía (fotones). CFE cobra la electricidad de tu casa de forma parecida: en paquetes de kWh llamados <b>bloques</b>. Los primeros kWh del mes son baratos porque el gobierno los subsidia. Cuando los terminas, los siguientes salen más caros, y si consumes mucho entras al bloque excedente, que cuesta casi cinco veces lo que el básico.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Prueba con tu consumo</h3>
+        <div class="grp">
+          <span class="lbl">Temporada</span>
+          <div class="seg" id="bSeason">
+            <button type="button" data-v="v" aria-pressed="true">Verano (may–oct)</button>
+            <button type="button" data-v="i" aria-pressed="false">Resto del año</button>
+          </div>
+        </div>
+        <div class="grp">
+          <label for="bKwh">Consumo en un mes <output id="bKwhOut"></output></label>
+          <input type="range" id="bKwh" min="0" max="3200" step="10" value="900">
+          <small class="h">Tu recibo es bimestral: divide entre 2 los kWh que trae.</small>
+        </div>
+        <div class="ladder" id="ladder" role="img" aria-label="Cómo se reparte tu consumo entre los bloques de la tarifa"></div>
+        <div class="ladderAx"><span>0 kWh</span><span id="ladMax"></span></div>
+        <table style="margin-top:14px">
+          <caption class="src" style="text-align:left;caption-side:bottom;padding-top:8px">Tu consumo repartido entre los bloques, precios sin IVA</caption>
+          <thead><tr><th>Bloque</th><th>kWh</th><th>Precio</th><th>Subtotal</th></tr></thead>
+          <tbody id="bRows"></tbody>
+          <tfoot id="bFoot"></tfoot>
+        </table>
+        <div class="pair">
+          <div><small>Precio promedio por kWh</small><b id="bAvg"></b></div>
+          <div><small>Precio del último kWh que usas</small><b id="bLast"></b></div>
+        </div>
+      </div>
+      <div>
+        <h3>Tarifa 1F de Culiacán</h3>
+        <p>Todo el municipio de Culiacán está en la tarifa doméstica <b>1F</b>, la de mayor subsidio. Se asigna a localidades donde la temperatura media en verano es de al menos 33 °C. Tiene dos temporadas:</p>
+        <div class="tscroll" tabindex="0" role="region" aria-labelledby="capTar"><table style="margin:14px 0 6px">
+          <caption id="capTar" class="src" style="text-align:left;caption-side:bottom;padding-top:8px">Bloques de la tarifa 1F en kWh al mes y precio por kWh sin IVA</caption>
+          <thead><tr><th>Bloque</th><th>Verano</th><th>$/kWh</th><th>Resto del año</th><th>$/kWh</th></tr></thead>
+          <tbody>
+            <tr><td>Básico</td><td>1–300</td><td>0.854</td><td>1–75</td><td>1.144</td></tr>
+            <tr><td>Intermedio bajo</td><td>301–1,200</td><td>1.054</td><td>76–200</td><td>1.389</td></tr>
+            <tr><td>Intermedio alto</td><td>1,201–2,500</td><td>2.566</td><td>—</td><td>—</td></tr>
+            <tr><td>Excedente</td><td>2,501 o más</td><td>4.054</td><td>201 o más</td><td>4.067</td></tr>
+          </tbody>
+        </table></div>
+        <p class="src">Precios por kWh sin IVA: verano de octubre de 2026 y resto del año de noviembre de 2026. CFE los ajusta cada mes. En 2026 subieron cerca de 0.3 % al mes.</p>
+        <div class="note" style="margin-top:20px">
+          <h3>Lo que más mueve tu recibo</h3>
+          <ul>
+            <li><b>Subsidio de verano (1 de mayo al 31 de octubre).</b> El bloque barato crece de 75 a 300 kWh y el excedente empieza hasta los 2,500 kWh. Por eso el minisplit pega menos en verano de lo que pegaría con la tarifa normal.</li>
+            <li><b>Invierno caro por kWh.</b> De noviembre a abril el básico sube a $1.144 y desde 201 kWh pagas $4.067. Un consumo de 600 kWh al mes cuesta más del triple en noviembre que en julio.</li>
+            <li><b>Tarifa DAC.</b> Si tu promedio de los últimos 12 meses pasa de 2,500 kWh al mes, pierdes el subsidio: cada kWh cuesta unos $6.31 y se agrega un cargo fijo de $145.79 al mes (región Noroeste, octubre 2026).</li>
+            <li><b>IVA de 16 %</b> sobre todo, y un pago mínimo equivalente a 25 kWh al mes aunque no consumas.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sol" class="white">
+  <div class="wrap">
+    <h2>El sol de Culiacán contra el recibo</h2>
+    <p class="lead">Culiacán recibe en promedio 5.6 kWh de sol por metro cuadrado al día. Mayo es el mes más soleado y diciembre el que menos. La gráfica muestra cuánta energía produciría cada kW de paneles en cada mes, y el color indica si ese mes CFE cobra con el subsidio de verano.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Energía de 1 kW de paneles por mes</h3>
+        <div class="fig" id="figSol"><svg id="svgSol" height="280" aria-label="Producción mensual de 1 kW de paneles en Culiacán"></svg><div class="tip" id="tipSol"></div></div>
+        <div class="keys"><span><i style="background:var(--pv)"></i>Mes con subsidio de verano</span><span><i style="background:var(--cfe)"></i>Mes con tarifa normal (kWh más caro)</span></div>
+      </div>
+      <div>
+        <h3>Cómo se cruzan sol y tarifa</h3>
+        <p>Los meses de más sol (abril a junio) caen casi todos en el verano de CFE, cuando el kWh es más barato. En invierno los paneles producen como 40 % menos, pero cada kWh que dejas de comprar vale más. Por eso conviene mirar el año completo y no un solo recibo.</p>
+        <div class="eq"><span>Energía al mes = kWp × HSP × días × PR</span><span>HSP = horas solares pico (kWh/m² al día) · PR ≈ 0.78</span></div>
+        <p>El PR (rendimiento del sistema) descuenta el calor, la suciedad, el cableado y el inversor. En Culiacán el calor pesa: un panel pierde cerca de 0.35 % de potencia por cada grado arriba de 25 °C.</p>
+        <div class="note" style="margin-top:20px">
+          <h3>Con baterías o interconectado</h3>
+          <p><b>Interconectado (medición neta):</b> lo que sobra de día se va a la red de CFE y se te acredita para la noche o para meses de menos sol. Es lo más común en casas y lo más barato.</p>
+          <p><b>Con baterías (sin vender excedentes):</b> guardas lo que sobra de día para la noche y lo que no cabe en la batería se pierde. Cuesta más y tarda más en pagarse, pero tienes respaldo cuando se va la luz.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="simulador">
+  <div class="wrap">
+    <h2>Simulador de ahorro</h2>
+    <p class="lead">Mete lo que dice tu recibo y ajusta el sistema. Todo se recalcula al momento con la tarifa 1F, el sol de Culiacán y los supuestos que puedes cambiar al final de los controles.</p>
+    <div class="simgrid">
+      <div class="ctrl">
+        <h3>Tu recibo</h3>
+        <div class="grp">
+          <span class="lbl">Cómo quieres meter tu consumo</span>
+          <div class="seg" id="cMode">
+            <button type="button" data-v="simple" aria-pressed="true">Verano e invierno</button>
+            <button type="button" data-v="bim" aria-pressed="false">Por bimestre</button>
+          </div>
+        </div>
+        <div class="grp" id="boxSimple">
+          <label for="kV">Recibo de verano (bimestre) <output id="kVOut"></output></label>
+          <input type="number" id="kV" min="0" max="20000" step="10" value="1600" inputmode="numeric">
+          <label for="kI" style="margin-top:10px">Recibo de invierno (bimestre) <output id="kIOut"></output></label>
+          <input type="number" id="kI" min="0" max="20000" step="10" value="600" inputmode="numeric">
+          <small class="h">kWh que aparecen en tu recibo. Verano = recibos de mayo a octubre.</small>
+        </div>
+        <div class="grp" id="boxBim" hidden>
+          <span class="lbl">kWh de cada recibo bimestral</span>
+          <div class="bim" id="bimInputs"></div>
+        </div>
+        <h3 style="margin-top:14px">El sistema</h3>
+        <div class="grp">
+          <span class="lbl">Conexión</span>
+          <div class="seg" id="conn">
+            <button type="button" data-v="net" aria-pressed="true">Interconectado</button>
+            <button type="button" data-v="bat" aria-pressed="false">Con baterías</button>
+          </div>
+        </div>
+        <div class="grp">
+          <label for="kwp">Tamaño de los paneles <output id="kwpOut"></output></label>
+          <small class="h" id="kwpHint" style="margin:0 0 6px"></small>
+          <input type="range" id="kwp" min="0.55" max="16.5" step="0.55" value="4.4">
+          <button type="button" class="btn line" id="fit" style="margin-top:8px">Que cubra todo mi consumo</button>
+        </div>
+        <div class="grp" id="boxBat" hidden>
+          <label for="bat">Baterías <output id="batOut"></output></label>
+          <input type="range" id="bat" min="2.5" max="30" step="2.5" value="10">
+        </div>
+        <div class="grp">
+          <label for="yrs">Ver resultados a <output id="yrsOut"></output></label>
+          <input type="range" id="yrs" min="1" max="25" step="1" value="10">
+        </div>
+        <details class="grp">
+          <summary style="font-size:.92rem">Supuestos que puedes cambiar</summary>
+          <div style="margin-top:10px">
+            <label for="cKwp">Costo por kWp instalado <output id="cKwpOut"></output></label>
+            <input type="range" id="cKwp" min="15000" max="35000" step="500" value="22000">
+            <label for="cBat" style="margin-top:10px">Costo por kWh de batería instalada <output id="cBatOut"></output></label>
+            <input type="range" id="cBat" min="4000" max="14000" step="250" value="8000">
+            <label for="esc" style="margin-top:10px">Aumento anual de la tarifa <output id="escOut"></output></label>
+            <input type="range" id="esc" min="0" max="10" step="0.5" value="4">
+            <label for="pr" style="margin-top:10px">Rendimiento del sistema (PR) <output id="prOut"></output></label>
+            <input type="range" id="pr" min="0.65" max="0.9" step="0.01" value="0.78">
+          </div>
+        </details>
+      </div>
+
+      <div>
+        <div class="payback" aria-live="polite" aria-atomic="true">
+          <small>Recuperas tu inversión en</small>
+          <b id="pbBig"></b>
+          <span id="pbTxt"></span>
+          <div class="kpis">
+            <div><small>Inversión inicial</small><b id="kInv"></b></div>
+            <div><small>Ahorro el primer año</small><b id="kY1"></b></div>
+            <div><small id="kNlbl">Ahorro acumulado</small><b id="kN"></b></div>
+            <div><small id="kNetLbl">Ganancia neta</small><b id="kNet"></b></div>
+          </div>
+        </div>
+
+        <div class="panelc join">
+          <div class="head">
+            <div><h3>Ahorro acumulado contra lo invertido</h3><p>Donde la línea cruza la inversión, el sistema ya se pagó solo.</p></div>
+          </div>
+          <div class="fig" id="figPb"><svg id="svgPb" height="300" aria-label="Ahorro acumulado por año y punto de recuperación de la inversión"></svg><div class="tip" id="tipPb"></div></div>
+          <div class="keys"><span><i class="ln" style="border-color:var(--pv)"></i>Ahorro acumulado</span><span><i class="dash"></i>Inversión</span><span><i style="background:var(--sun);border:2px solid var(--navy-deep);border-radius:50%"></i>Punto de recuperación</span></div>
+          <details class="data"><summary>Ver los datos por año</summary>
+            <div class="tscroll" tabindex="0" role="region" aria-label="Ahorro por año"><table><thead><tr><th>Año</th><th>Sin paneles</th><th>Con paneles</th><th>Ahorro del año</th><th>Acumulado</th></tr></thead><tbody id="tYears"></tbody></table></div>
+          </details>
+        </div>
+
+        <div class="panelc">
+          <div class="head">
+            <div><h3>Tu recibo mes a mes</h3><p>Lo que pagarías a CFE sin paneles y con paneles, con IVA.</p></div>
+            <div style="min-width:140px"><label for="yrSel" class="src" style="display:block">Año</label><select id="yrSel"></select></div>
+          </div>
+          <div class="selrow">
+            <span class="src">Meses para sumar el ahorro:</span>
+            <div class="chips" id="mChips"></div>
+            <div class="chips" id="mQuick">
+              <button type="button" data-q="all">Todo el año</button>
+              <button type="button" data-q="v">Verano</button>
+              <button type="button" data-q="i">Invierno</button>
+            </div>
+          </div>
+          <div class="fig" id="figM"><svg id="svgM" height="300" aria-label="Recibo mensual con y sin paneles"></svg><div class="tip" id="tipM"></div></div>
+          <div class="keys"><span><i style="background:var(--cfe)"></i>Sin paneles</span><span><i style="background:var(--pv)"></i>Con paneles</span><span>Toca un mes de la gráfica para sumarlo o quitarlo</span></div>
+          <details class="data"><summary>Ver los datos de cada mes</summary>
+            <div class="tscroll" tabindex="0" role="region" aria-label="Recibo de cada mes"><table><thead><tr><th>Mes</th><th>Consumo</th><th>Paneles</th><th>Sin paneles</th><th>Con paneles</th><th>Ahorro</th></tr></thead><tbody id="tMonths"></tbody></table></div>
+          </details>
+          <div class="pair" style="grid-template-columns:repeat(3,1fr)">
+            <div><small id="selLbl">Ahorro en los meses elegidos</small><b id="selSave"></b></div>
+            <div><small>Pagarías sin paneles</small><b id="selA"></b></div>
+            <div><small>Pagarías con paneles</small><b id="selB"></b></div>
+          </div>
+          <p class="flag" id="dacFlag"></p>
+        </div>
+
+        <div class="note">
+          <h3>Supuestos del cálculo</h3>
+          <ul>
+            <li>Tarifa 1F con los precios de octubre y noviembre de 2026, IVA de 16 % y pago mínimo de 25 kWh al mes. La tarifa sube cada año el porcentaje que elijas (4 % por defecto; en 2026 subió cerca de 3.5 %).</li>
+            <li>Si tu promedio anual pasa de 2,500 kWh al mes se cobra como DAC ($6.305/kWh + $145.79 al mes, Noroeste, octubre 2026).</li>
+            <li>Sol de Culiacán por mes (kWh/m² al día): 4.2, 5.2, 6.3, 7.1, 7.6, 7.3, 5.6, 5.0, 5.0, 5.3, 4.5, 3.9. Los paneles pierden 0.5 % de producción al año.</li>
+            <li>Interconectado: medición neta, con los kWh sobrantes acreditados dentro del mismo año.</li>
+            <li>Con baterías: 45 % del consumo ocurre de día, la batería devuelve 90 % de lo que guarda, los sobrantes no se venden y las baterías se reemplazan en el año 13 al 70 % del costo actual.</li>
+            <li>No incluye financiamiento, mantenimiento ni el costo del trámite de interconexión. Es una estimación educativa: una cotización real puede variar.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wrap">
+    <h2>Fuentes</h2>
+    <ul class="src" style="padding-left:20px">
+      <li>Precios y bloques de la tarifa 1F 2026, límite y precio DAC: tabla de tarifas domésticas CFE 2026 publicada en appcfecontigo.com.mx (consultada en diciembre de 2026) y Línea Directa (julio de 2026).</li>
+      <li>Tarifa 1F en todo el municipio de Culiacán y temporada de verano del 1 de mayo al 31 de octubre: CFE vía Luz Noticias.</li>
+      <li>Requisito de 33 °C para la tarifa 1F: CFE vía N+ y Expansión (2026).</li>
+      <li>Radiación solar mensual de Culiacán: WeatherSpark (energía solar de onda corta incidente diaria promedio).</li>
+      <li>Costo de instalación residencial (18 a 28 mil pesos por kWp en 2026): La Verdad Noticias. Precio de baterías LiFePO4 de 5 kWh: Cyberpuerta y SYSCOM.</li>
+      <li>Medición neta para generación en pequeña escala: modelos de contrato de interconexión de la CRE/CNE.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><img src="logo.webp" width="420" height="420" loading="lazy" alt=""><strong>Solar Innovators</strong> · v2.0</div>
+    <p>Proyecto académico de TE1020 Análisis de Circuitos Eléctricos. Simulador educativo: no sustituye una cotización ni un estudio de un instalador certificado. <a href="index.html">Volver a la página principal</a>.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const DIAS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const HSP=[4.2,5.2,6.3,7.1,7.6,7.3,5.6,5.0,5.0,5.3,4.5,3.9];
+const VER=m=>m>=4&&m<=9;
+const TAR={
+  v:{n:['Básico','Intermedio bajo','Intermedio alto','Excedente'],lim:[300,900,1300,Infinity],p:[0.854,1.054,2.566,4.054],c:['#fde7b0','#f5c25a','#e08a12','#9a4a00']},
+  i:{n:['Básico','Intermedio','Excedente'],lim:[75,125,Infinity],p:[1.144,1.389,4.067],c:['#fde7b0','#f5c25a','#9a4a00']}
+};
+const DAC={p:6.305,fijo:145.79,lim:2500},IVA=0.16,MIN=25,DEG=0.005;
+const fm=(x,d=0)=>x.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mx=x=>'$'+fm(Math.round(x));
+const mxs=x=>Math.abs(x)>=1e6?'$'+fm(x/1e6,2)+' M':Math.abs(x)>=1e4?'$'+fm(x/1000,0)+' mil':mx(x);
+
+/* --- cálculo de la tarifa --- */
+function blocks(kwh,s){const t=TAR[s];let r=kwh,out=[];for(let i=0;i<t.p.length;i++){const q=Math.min(r,t.lim[i]);out.push(q);r-=q;}return out;}
+function bill(kwh,m,f,dac){ // pesos con IVA para un mes
+  const k=Math.max(kwh,MIN);
+  if(dac)return (k*DAC.p+DAC.fijo)*f*(1+IVA);
+  const s=VER(m)?'v':'i',q=blocks(k,s);
+  return q.reduce((a,x,i)=>a+x*TAR[s].p[i],0)*f*(1+IVA);
+}
+
+/* --- sección de bloques --- */
+const B={s:'v',k:900};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});}
+seg('bSeason',v=>{B.s=v;drawBlocks();});
+$('bKwh').addEventListener('input',e=>{B.k=+e.target.value;drawBlocks();});
+function drawBlocks(){
+  const t=TAR[B.s],q=blocks(B.k,B.s),scale=B.s==='v'?3200:800;
+  $('bKwh').max=scale;if(B.k>scale){B.k=scale;$('bKwh').value=scale;}
+  $('bKwhOut').textContent=fm(B.k)+' kWh';$('ladMax').textContent=fm(scale)+' kWh';
+  const caps=t.lim.map((l,i)=>i===t.lim.length-1?Math.max(scale-t.lim.slice(0,-1).reduce((a,b)=>a+b,0),0):l);
+  $('ladder').innerHTML=caps.map((c,i)=>`<div style="flex:${c} 1 0;background:linear-gradient(to right,${t.c[i]} ${c?q[i]/c*100:0}%,#e9eff2 ${c?q[i]/c*100:0}%)" title="${t.n[i]}"></div>`).join('');
+  let tot=0;
+  $('bRows').innerHTML=t.n.map((n,i)=>{const sub=q[i]*t.p[i];tot+=sub;return `<tr><td><i class="sw" style="background:${t.c[i]}"></i>${n}</td><td>${fm(q[i])}</td><td>$${fm(t.p[i],3)}</td><td>${q[i]?'$'+fm(sub,2):'—'}</td></tr>`;}).join('');
+  $('bFoot').innerHTML=`<tr><td colspan="3">Energía + IVA 16 %</td><td>$${fm(tot*1.16,2)}</td></tr>`;
+  const lastI=q.reduce((a,x,i)=>x>0?i:a,0);
+  $('bAvg').textContent=B.k?'$'+fm(tot/B.k,2):'—';
+  $('bLast').textContent=B.k?'$'+fm(t.p[lastI],2):'—';
+}
+
+/* --- gráficas SVG (utilidades) --- */
+const NS='http://www.w3.org/2000/svg';
+function nice(max){if(max<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(max)));for(const m of[1,2,2.5,5,10])if(max/(m*p)<=5)return m*p;return 10*p;}
+function axes(svg,W,H,L,T,R,Bm,ymax,fmt,step){
+  let s='';const ph=H-T-Bm,Y=y=>T+ph-y/ymax*ph;
+  for(let y=0;y<=ymax+1e-9;y+=step){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#e3ebef"/><text x="${L-8}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="#424443">${fmt(y)}</text>`;}
+  s+=`<line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" stroke="#9aa8b3"/>`;
+  return {s,Y,ph};
+}
+function tipAt(tip,fig,x,y,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,fw=fig.clientWidth;tip.style.left=Math.min(Math.max(x-w/2,0),fw-w)+'px';tip.style.top=Math.max(y-tip.offsetHeight-10,0)+'px';}
+
+/* --- sol --- */
+function drawSol(){
+  const svg=$('svgSol'),W=svg.clientWidth,H=280,L=46,R=8,T=12,Bm=30;if(!W)return;
+  const pr=S.pr,vals=HSP.map((h,m)=>h*DIAS[m]*pr),ymax=nice(Math.max(...vals))*Math.ceil(Math.max(...vals)/nice(Math.max(...vals)));
+  const st=nice(ymax),a=axes(svg,W,H,L,T,R,Bm,ymax,v=>fm(v),st),bw=(W-L-R)/12;
+  let s=a.s;
+  vals.forEach((v,m)=>{const x=L+m*bw+bw*.18,w=bw*.64,y=a.Y(v);const r=Math.min(4,w/2);
+    s+=`<path d="M${x},${T+a.ph}V${y+r}q0,-${r} ${r},-${r}h${w-2*r}q${r},0 ${r},${r}V${T+a.ph}z" fill="${VER(m)?'var(--pv)':'var(--cfe)'}"/>`;
+    s+=`<text x="${x+w/2}" y="${H-10}" text-anchor="middle" font-size="12" fill="#424443">${MES[m]}</text>`;
+    s+=`<rect x="${L+m*bw}" y="${T}" width="${bw}" height="${a.ph}" fill="transparent" data-m="${m}"/>`;});
+  s+=`<text x="${L}" y="${T-2}" font-size="11" fill="#424443">kWh</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  svg.onpointermove=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m===undefined){$('tipSol').style.display='none';return;}
+    const r=svg.getBoundingClientRect();const v=vals[m];
+    tipAt($('tipSol'),$('figSol'),e.clientX-r.left,a.Y(v),`${MES[m]}: <b>${fm(v)} kWh</b> por kW<br>${fm(HSP[m],1)} kWh/m² al día<br>${VER(m)?'Con subsidio de verano':'Tarifa normal'}`);};
+  svg.onpointerleave=()=>$('tipSol').style.display='none';
+}
+
+/* --- simulador --- */
+const S={mode:'simple',kV:1600,kI:600,bim:[500,600,1300,1700,1600,700],conn:'net',kwp:4.4,bat:10,yrs:10,cKwp:22000,cBat:8000,esc:4,pr:0.78,yr:1,sel:new Set([0,1,2,3,4,5,6,7,8,9,10,11])};
+const BIMN=['Ene–Feb','Mar–Abr','May–Jun','Jul–Ago','Sep–Oct','Nov–Dic'];
+$('bimInputs').innerHTML=BIMN.map((n,i)=>`<label>${n}<input type="number" min="0" max="20000" step="10" value="${S.bim[i]}" data-b="${i}" inputmode="numeric" aria-label="kWh del recibo ${n}"></label>`).join('');
+$('bimInputs').addEventListener('input',e=>{const i=e.target.dataset.b;if(i===undefined)return;S.bim[i]=Math.max(0,+e.target.value||0);run();});
+seg('cMode',v=>{S.mode=v;$('boxSimple').hidden=v!=='simple';$('boxBim').hidden=v!=='bim';run();});
+seg('conn',v=>{S.conn=v;$('boxBat').hidden=v!=='bat';run();});
+const num=(id,k)=>$(id).addEventListener('input',e=>{S[k]=Math.max(0,+e.target.value||0);run();});
+num('kV','kV');num('kI','kI');
+['kwp','bat','yrs','cKwp','cBat','esc','pr'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=+e.target.value;if(k==='yrs'&&S.yr>S.yrs)S.yr=S.yrs;run();}));
+$('yrSel').addEventListener('change',e=>{S.yr=+e.target.value;run();});
+$('mChips').innerHTML=MES.map((n,m)=>`<button type="button" data-m="${m}" aria-pressed="true">${n}</button>`).join('');
+$('mChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;S.sel.has(m)?S.sel.delete(m):S.sel.add(m);run();});
+$('mQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;S.sel=new Set(MES.map((_,m)=>m).filter(m=>q==='all'||(q==='v'?VER(m):!VER(m))));run();});
+
+function monthly(){return MES.map((_,m)=>S.mode==='simple'?(VER(m)?S.kV:S.kI)/2:S.bim[Math.floor(m/2)]/2);}
+$('fit').addEventListener('click',()=>{const C=monthly(),yearC=C.reduce((a,b)=>a+b,0),perKw=HSP.reduce((a,h,m)=>a+h*DIAS[m]*S.pr,0);
+  let k=Math.ceil(yearC/perKw/0.55)*0.55;k=Math.min(Math.max(k,0.55),16.5);S.kwp=+k.toFixed(2);$('kwp').value=S.kwp;run();});
+
+function simulate(){
+  const C=monthly(),yrs=25,inv=S.kwp*S.cKwp+(S.conn==='bat'?S.bat*S.cBat:0);
+  const avgC=C.reduce((a,b)=>a+b,0)/12,dac0=avgC>DAC.lim;
+  const years=[];let cum=0,pbMonth=null,series=[{t:0,v:0}];
+  for(let y=0;y<yrs;y++){
+    const f=Math.pow(1+S.esc/100,y),dg=Math.pow(1-DEG,y);
+    const G=HSP.map((h,m)=>S.kwp*h*DIAS[m]*S.pr*dg);
+    let net;
+    if(S.conn==='net'){let credit=0;net=C.map((c,m)=>{let d=c-G[m];if(d<0){credit+=-d;return 0;}const use=Math.min(credit,d);credit-=use;return d-use;});}
+    else{net=C.map((c,m)=>{const L=c/DIAS[m],Gd=G[m]/DIAS[m],dir=Math.min(Gd,0.45*L),sur=Gd-dir,fb=Math.min(sur*0.9,S.bat*0.9,L-dir);return Math.max(L-dir-fb,0)*DIAS[m];});}
+    const dac1=net.reduce((a,b)=>a+b,0)/12>DAC.lim;
+    const A=C.map((c,m)=>bill(c,m,f,dac0)),Bv=net.map((c,m)=>bill(c,m,f,dac1));
+    const rep=(S.conn==='bat'&&y===12)?0.7*S.bat*S.cBat:0;
+    years.push({A,B:Bv,G,net,dac1,rep});
+    for(let m=0;m<12;m++){const prev=cum;cum+=A[m]-Bv[m]-(m===0?rep:0);
+      if(pbMonth===null&&inv>0&&cum>=inv){pbMonth=y*12+m+(inv-prev)/Math.max(cum-prev,1e-9);}
+      series.push({t:y+(m+1)/12,v:cum});}
+  }
+  // si un reemplazo de baterías hace que vuelva a quedar debajo, la recuperación es la última vez que cruza
+  if(pbMonth!==null){let last=null;for(let i=1;i<series.length;i++){if(series[i-1].v<inv&&series[i].v>=inv)last=series[i-1].t+(inv-series[i-1].v)/(series[i].v-series[i-1].v)/12;}pbMonth=last!==null?last*12:null;
+    if(series[series.length-1].v<inv)pbMonth=null;}
+  return{C,inv,years,series,pbMonth,dac0};
+}
+function ym(months){const y=Math.floor(months/12),m=Math.round(months-y*12);const Y=m===12?y+1:y,M=m===12?0:m;return (Y?Y+(Y===1?' año':' años'):'')+(Y&&M?' y ':'')+(M?M+(M===1?' mes':' meses'):'')||'menos de 1 mes';}
+
+let R;
+function run(){
+  $('kVOut').textContent=fm(S.kV)+' kWh';$('kIOut').textContent=fm(S.kI)+' kWh';
+  $('kwpOut').textContent=fm(S.kwp,2)+' kWp';$('kwpHint').textContent=Math.round(S.kwp/0.55)+' paneles de 550 W, unos '+fm(Math.round(S.kwp*5.4))+' m² de techo';
+  $('batOut').textContent=fm(S.bat,1)+' kWh';$('yrsOut').textContent=S.yrs+(S.yrs===1?' año':' años');
+  $('cKwpOut').textContent=mx(S.cKwp);$('cBatOut').textContent=mx(S.cBat);$('escOut').textContent=fm(S.esc,1)+' %';$('prOut').textContent=fm(S.pr,2);
+  [...$('mChips').children].forEach(b=>b.setAttribute('aria-pressed',S.sel.has(+b.dataset.m)));
+  $('yrSel').innerHTML=Array.from({length:S.yrs},(_,i)=>`<option value="${i+1}"${i+1===S.yr?' selected':''}>Año ${i+1}</option>`).join('');
+  R=simulate();
+  const y1=R.years[0],sav1=y1.A.reduce((a,b)=>a+b,0)-y1.B.reduce((a,b)=>a+b,0);
+  const cumN=R.series[S.yrs*12].v;
+  $('kInv').textContent=mx(R.inv);$('kY1').textContent=mx(sav1);
+  $('kNlbl').textContent='Ahorro acumulado en '+S.yrs+(S.yrs===1?' año':' años');$('kN').textContent=mx(cumN);
+  $('kNetLbl').textContent='Ganancia neta en '+S.yrs+(S.yrs===1?' año':' años');$('kNet').textContent=(cumN-R.inv<0?'−':'')+mx(Math.abs(cumN-R.inv));
+  if(R.pbMonth!==null){$('pbBig').textContent=ym(R.pbMonth);
+    const yrsLeft=25-R.pbMonth/12;
+    $('pbTxt').textContent=`Ahorras unos ${mx(sav1/12)} al mes el primer año. Después de recuperarla, los paneles siguen produciendo cerca de ${fm(Math.max(yrsLeft,0),0)} años más de su vida útil de 25 años.`;}
+  else{$('pbBig').textContent='Más de 25 años';$('pbTxt').textContent='Con este consumo y este sistema el ahorro no alcanza a pagar la inversión en la vida útil de los paneles. Prueba un sistema más chico o revisa tu consumo.';}
+  // DAC
+  const fl=$('dacFlag');
+  if(R.dac0&&!R.years[0].dac1){fl.className='flag on';fl.textContent='Sin paneles tu promedio pasa de 2,500 kWh al mes y CFE te cobraría como DAC, sin subsidio. Con los paneles tu consumo de la red baja del límite y regresas a la tarifa 1F: por eso el ahorro es tan grande.';}
+  else if(R.dac0){fl.className='flag on';fl.textContent='Tu consumo está en tarifa DAC (más de 2,500 kWh al mes en promedio) aun con los paneles. Un sistema más grande podría regresarte a la tarifa 1F.';}
+  else fl.className='flag';
+  // meses elegidos
+  const yy=R.years[S.yr-1];let sa=0,sb=0;S.sel.forEach(m=>{sa+=yy.A[m];sb+=yy.B[m];});
+  $('selLbl').textContent=S.sel.size===12?`Ahorro en todo el año ${S.yr}`:`Ahorro en ${S.sel.size} ${S.sel.size===1?'mes':'meses'} del año ${S.yr}`;
+  $('selSave').textContent=mx(sa-sb);$('selA').textContent=mx(sa);$('selB').textContent=mx(sb);
+  let acc=0;
+  $('tYears').innerHTML=R.years.slice(0,S.yrs).map((y,i)=>{const a=y.A.reduce((p,c)=>p+c,0),b=y.B.reduce((p,c)=>p+c,0),sv=a-b-y.rep;acc+=sv;return `<tr><td>${i+1}</td><td>${mx(a)}</td><td>${mx(b)}</td><td>${mx(sv)}${y.rep?' (con baterías nuevas)':''}</td><td>${mx(acc)}</td></tr>`;}).join('');
+  $('tMonths').innerHTML=MES.map((n,m)=>`<tr><td>${n}</td><td>${fm(R.C[m])} kWh</td><td>${fm(yy.G[m])} kWh</td><td>${mx(yy.A[m])}</td><td>${mx(yy.B[m])}</td><td>${mx(yy.A[m]-yy.B[m])}</td></tr>`).join('');
+  drawPb();drawM();drawSol();
+}
+
+function drawPb(){
+  const svg=$('svgPb'),W=svg.clientWidth,H=300,L=64,Rr=14,T=16,Bm=34;if(!W)return;
+  const n=S.yrs,pts=R.series.slice(0,n*12+1),vmax=Math.max(R.inv,pts[pts.length-1].v)*1.12||1,st=nice(vmax),ymax=Math.ceil(vmax/st)*st;
+  const a=axes(svg,W,H,L,T,Rr,Bm,ymax,v=>mxs(v),st),X=t=>L+t/n*(W-L-Rr);
+  let s=a.s;const xs=n<=12?1:n<=20?2:5;
+  for(let t=0;t<=n;t+=xs)s+=`<text x="${X(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#424443">${t}</text>`;
+  s+=`<text x="${W-Rr}" y="${H-12}" text-anchor="end" font-size="12" fill="#424443" dx="0" dy="0"></text>`;
+  s+=`<text x="${L}" y="${H}" font-size="11" fill="#424443">años</text>`;
+  s+=`<line x1="${L}" x2="${W-Rr}" y1="${a.Y(R.inv)}" y2="${a.Y(R.inv)}" stroke="#6b7a86" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=`<text x="${L+6}" y="${a.Y(R.inv)-7}" font-size="12" fill="#1f2f3d" font-weight="600">Inversión ${mx(R.inv)}</text>`;
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+','+a.Y(Math.max(p.v,0)).toFixed(1)).join('');
+  s+=`<path d="${d}L${X(pts[pts.length-1].t)},${T+a.ph}L${X(0)},${T+a.ph}z" fill="rgba(184,110,0,.10)"/>`;
+  s+=`<path d="${d}" fill="none" stroke="var(--pv)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(R.pbMonth!==null&&R.pbMonth/12<=n){const px=X(R.pbMonth/12),py=a.Y(R.inv);
+    s+=`<line x1="${px}" x2="${px}" y1="${py}" y2="${T+a.ph}" stroke="#0f3050" stroke-width="1.5"/>`;
+    const lbl='Recuperas: '+ym(R.pbMonth),lw=lbl.length*7+16,lx=Math.min(Math.max(px-lw/2,L),W-Rr-lw),ly=Math.max(py-44,T);
+    s+=`<rect x="${lx}" y="${ly}" width="${lw}" height="24" rx="5" fill="#0f3050"/><text x="${lx+lw/2}" y="${ly+16}" text-anchor="middle" font-size="13" font-weight="600" fill="#fcc02a">${lbl}</text>`;
+    s+=`<circle cx="${px}" cy="${py}" r="7" fill="#fcc02a" stroke="#0f3050" stroke-width="2.5"/>`;}
+  else if(R.pbMonth!==null){s+=`<text x="${W-Rr}" y="${T+14}" text-anchor="end" font-size="12" fill="#1f2f3d">Recuperas en ${ym(R.pbMonth)}: amplía los años para verlo</text>`;}
+  s+=`<rect x="${L}" y="${T}" width="${W-L-Rr}" height="${a.ph}" fill="transparent" id="pbHit"/><g id="pbHov"></g>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  const hov=svg.querySelector('#pbHov');
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left;if(x<L||x>W-Rr){hov.replaceChildren();$('tipPb').style.display='none';return;}
+    const t=(x-L)/(W-L-Rr)*n,i=Math.min(Math.round(t*12),pts.length-1),p=pts[i];
+    hov.innerHTML=`<line x1="${X(p.t)}" x2="${X(p.t)}" y1="${T}" y2="${T+a.ph}" stroke="#424443"/><circle cx="${X(p.t)}" cy="${a.Y(Math.max(p.v,0))}" r="4.5" fill="#fff" stroke="var(--pv)" stroke-width="2"/>`;
+    const yI=Math.floor(i/12),mI=i%12;
+    tipAt($('tipPb'),$('figPb'),X(p.t),a.Y(Math.max(p.v,0)),`${i?`Año ${yI+(mI?1:0)}, ${MES[(mI||12)-1]}`:'Inicio'}<br>Ahorro acumulado: <b>${mx(p.v)}</b><br>${p.v>=R.inv?'Ya recuperada, ganancia de '+mx(p.v-R.inv):'Faltan '+mx(R.inv-p.v)}`);};
+  svg.onpointerleave=()=>{hov.replaceChildren();$('tipPb').style.display='none';};
+}
+
+function drawM(){
+  const svg=$('svgM'),W=svg.clientWidth,H=300,L=60,Rr=8,T=12,Bm=30;if(!W)return;
+  const yy=R.years[S.yr-1],vmax=Math.max(...yy.A,...yy.B)*1.1||1,st=nice(vmax),ymax=Math.ceil(vmax/st)*st;
+  const a=axes(svg,W,H,L,T,Rr,Bm,ymax,v=>mxs(v),st),bw=(W-L-Rr)/12;let s=a.s;
+  const bar=(x,w,v,fill,op)=>{const y=a.Y(v),h=T+a.ph-y,r=Math.min(3,w/2,h);return h<=0?'':`<path d="M${x},${T+a.ph}V${y+r}q0,-${r} ${r},-${r}h${w-2*r}q${r},0 ${r},${r}V${T+a.ph}z" fill="${fill}" opacity="${op}"/>`;};
+  for(let m=0;m<12;m++){const on=S.sel.has(m),x0=L+m*bw,gw=bw*.76,w=(gw-2)/2,x=x0+bw*.12,op=on?1:.28;
+    if(VER(m))s+=`<rect x="${x0}" y="${T}" width="${bw}" height="${a.ph}" fill="rgba(252,192,42,.10)"/>`;
+    s+=bar(x,w,yy.A[m],'var(--cfe)',op)+bar(x+w+2,w,yy.B[m],'var(--pv)',op);
+    s+=`<text x="${x0+bw/2}" y="${H-10}" text-anchor="middle" font-size="12" fill="${on?'#1f2f3d':'#8a99a6'}" font-weight="${on?600:400}">${MES[m]}</text>`;
+    s+=`<rect x="${x0}" y="${T}" width="${bw}" height="${a.ph}" fill="transparent" data-m="${m}" style="cursor:pointer"/>`;}
+  s+=`<text x="${L+4*bw+4}" y="${T+12}" font-size="11" fill="#7a5a00">Verano CFE</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  svg.onpointermove=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m===undefined){$('tipM').style.display='none';return;}
+    const r=svg.getBoundingClientRect();
+    tipAt($('tipM'),$('figM'),e.clientX-r.left,a.Y(Math.max(yy.A[m],yy.B[m])),`${MES[m]}, año ${S.yr}<br>Consumo ${fm(R.C[m])} kWh, paneles ${fm(yy.G[m])} kWh<br>Sin paneles: <b>${mx(yy.A[m])}</b><br>Con paneles: <b>${mx(yy.B[m])}</b><br>Ahorras ${mx(yy.A[m]-yy.B[m])}`);};
+  svg.onpointerleave=()=>$('tipM').style.display='none';
+  svg.onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m===undefined)return;const k=+m;S.sel.has(k)?S.sel.delete(k):S.sel.add(k);run();};
+}
+
+const ro=new ResizeObserver(()=>{if(R){drawPb();drawM();drawSol();}});
+ro.observe($('figPb'));ro.observe($('figM'));ro.observe($('figSol'));
+drawBlocks();run();
+}
+</script>
+</body>
+</html>
